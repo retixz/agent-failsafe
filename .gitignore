@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+# secrets: never in this repository either
+.env
+.env.*
+!.env.example
+.claude/settings.local.json

@@ -1,0 +1,6 @@
+# Secrets for tools/agent, per developer
+.env
+.env.*
+!.env.example
+# Claude Code, per developer
+.claude/settings.local.json

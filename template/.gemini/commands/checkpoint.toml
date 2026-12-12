@@ -1,0 +1,6 @@
+description = "Save the state of the current work into its issue, docs, ADRs, releases and support."
+prompt = """
+@{.agents/skills/checkpoint/SKILL.md}
+
+Input: {{args}}
+"""

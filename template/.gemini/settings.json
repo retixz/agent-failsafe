@@ -1,0 +1,8 @@
+{
+  "context": {
+    "fileName": "AGENTS.md"
+  },
+  "tools": {
+    "exclude": ["save_memory"]
+  }
+}

@@ -1,0 +1,36 @@
+# Runs the template's own self-tests and checks its JSON settings, so a change can't break what projects copy.
+name: Self-test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: template
+    steps:
+      # pinned to commit SHAs: a moving tag could change what runs
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+
+      - name: Self-tests
+        run: |
+          node tools/agent/env.js
+          node tools/agent/redact.js
+          node tools/agent/policy.js
+          node .claude/hooks/no-env.js --self-test
+
+      - name: JSON settings parse
+        run: |
+          for f in .claude/settings.json .gemini/settings.json .vscode/settings.json tools/agent/data-policy.json; do
+            node -e "JSON.parse(require('fs').readFileSync('$f', 'utf8'))" || { echo "Invalid JSON: $f" >&2; exit 1; }
+          done

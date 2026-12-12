@@ -1,0 +1,15 @@
+{
+  "_how": "What tools may show from dev and test records (policy.js); production data and vault values are never read. Names are <source>.<field>; * matches anything. Strictest class wins: secret, then personal, then public. Anything not listed is hidden. Review every change like code.",
+  "secret": [
+    "*.*password*", "*.*pwd*", "*.*secret*", "*.*token*", "*.*api_key*", "*.*apikey*", "*.*private_key*",
+    "*.*salt*", "*.*hash*", "*.*signature*", "*.*credential*", "*.*connection_string*"
+  ],
+  "personal": [
+    "*.*email*", "*.*phone*", "*.*mobile*", "*.first_name", "*.last_name", "*.full_name", "*.*address*", "*.*postcode*",
+    "*.*zip*", "*.*birth*", "*.dob", "*.*iban*", "*.*account_number*", "*.*card*", "*.*national_id*", "*.*passport*",
+    "*.*ssn*", "*.*tax_id*", "*.ip", "*.*ip_address*", "*.*salary*", "*.*income*"
+  ],
+  "public": [
+    "*.id", "*.*_id", "*.status", "*.state", "*.type", "*.created_at", "*.updated_at", "*.deleted_at", "*.version"
+  ]
+}

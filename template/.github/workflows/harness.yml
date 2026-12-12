@@ -1,0 +1,47 @@
+# The harness's own tests (docs/guides/harness.md). Make it a required status check in branch protection.
+name: Harness
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  harness:
+    runs-on: ubuntu-latest
+    steps:
+      # pinned to commit SHAs: the harness should not trust a moving tag either
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+
+      - name: No secrets file committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$'; then
+            echo "A secrets file is committed: remove it and rotate every value in it." >&2
+            exit 1
+          fi
+
+      - name: Masking, settings and field policy
+        run: |
+          node tools/agent/env.js
+          node tools/agent/redact.js
+          node tools/agent/policy.js
+
+      - name: Claude Code hooks
+        run: node .claude/hooks/no-env.js --self-test
+
+      - name: Agent settings still hold the stops
+        run: |
+          node -e '
+            const s = require("./.claude/settings.json");
+            const need = (ok, what) => { if (!ok) { console.error("Missing: " + what); process.exitCode = 1; } };
+            need((s.permissions?.deny || []).includes("Read(./.env)"), "deny Read(./.env)");
+            need(s.autoMemoryEnabled === false, "autoMemoryEnabled: false");
+            need(JSON.stringify(s.hooks || {}).includes("no-env.js"), "the no-env.js hook");
+            need((s.permissions?.ask || []).some(r => r.includes("tools/agent")), "ask before editing tools/agent");
+          '
