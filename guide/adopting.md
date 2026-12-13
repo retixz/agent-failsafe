@@ -6,7 +6,7 @@ Take one principle at a time, in the order of your biggest gap. Running `/ai-wor
 
 1. **Read the principle's page** and answer its "Check your repo" questions. Pick switch, a hybrid or keep. A hybrid that keeps the same benefits is a good answer.
 2. **Copy only the reference files for that piece** ([`reference/README.md`](../reference/README.md) says which belong to which principle). Merge into existing files rather than replacing them: `.claude/settings.json`, `devcontainer.json`, `.gitignore`, `AGENTS.md`.
-3. **Fill or delete every `{{…}}`.** Go templates and CI expressions use `{{ .x }}` and `${{ x }}`, so this catches only ours: `grep -rnE '\{\{[A-Z]' <files you copied>`.
+3. **Fill or delete every `{{…}}`.** Go templates and CI expressions use `{{ .x }}` and `${{ x }}`, so this catches only ours: `git grep --untracked -nE '\{\{[A-Z]' -- <files you copied>`.
 4. **Trim what refers to parts you left out.** Each reference file is listed with the parts it mentions.
 5. **Run the checks** below for what you adopted.
 6. **Open a PR.** Harness files go through a harness owner's review (principle 7) before anyone relies on them.
@@ -36,10 +36,11 @@ The agent adapts and merges; you decide which option fits and review the result.
 
 | Adopted | Check |
 |---|---|
-| Anything | `grep -rnE '\{\{[A-Z]'` finds nothing in what you copied; every path and link in it exists |
+| Anything | `git grep --untracked -nE '\{\{[A-Z]'` finds nothing in what you copied; every path and link in it exists |
 | `AGENTS.md`, `CLAUDE.md` | Claude Code started from the root loads `AGENTS.md` and offers `/checkpoint` |
-| `.claude/` | `node .claude/hooks/no-env.js --self-test`; in a session, `cat .env` is refused |
-| `.devcontainer/` | `node .devcontainer/check-credentials.js --self-test`; the container builds, and on attach it prints "Credentials check OK" |
+| `.claude/` | Each hook's `--self-test` (`no-env.js`, `protect-git.js`, `verify.js`); in a session, `cat .env`, `grep -r <a key name> .` and `git config core.hooksPath /tmp` are refused; with a test broken, the agent sees the failure before it finishes |
+| `.devcontainer/` | `node .devcontainer/check-credentials.js --self-test`; the container builds, and on attach it prints "Container check OK"; inside, `curl https://example.com` fails |
+| `ai-review.yml` | A test PR adding a zero-width character and a broad allow rule gets a comment on both |
 | `tools/agent/` | `node tools/agent/env.js`, `redact.js` and `policy.js` print `self-test OK`; each new tool runs read-only against dev and shows no hidden field |
 | Secrets | `git check-ignore .env` confirms it is ignored |
 | Harness | Each stop's test fails when the stop is removed: break each one once and watch the test fail, then restore it. Inventory rows stay `unreviewed` until a harness owner reviews them |

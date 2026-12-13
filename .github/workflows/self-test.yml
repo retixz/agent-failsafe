@@ -28,6 +28,9 @@ jobs:
           node tools/agent/redact.js
           node tools/agent/policy.js
           node .claude/hooks/no-env.js --self-test
+          node .claude/hooks/protect-git.js --self-test
+          node .claude/hooks/verify.js --self-test
+          bash -n .devcontainer/init-container.sh
           node .devcontainer/check-credentials.js --self-test
 
       - name: JSON settings parse

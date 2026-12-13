@@ -4,6 +4,7 @@
 /.claude/                         {{HARNESS_OWNERS}}
 /.gitignore                       {{HARNESS_OWNERS}}
 /.github/CODEOWNERS               {{HARNESS_OWNERS}}
+/.github/ai-review.md             {{HARNESS_OWNERS}}
 # every workflow, not only harness.yml: any workflow can read the repository's secrets
 /.github/workflows/               {{HARNESS_OWNERS}}
 /.devcontainer/                   {{HARNESS_OWNERS}}

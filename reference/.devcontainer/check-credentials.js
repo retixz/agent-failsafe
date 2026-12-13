@@ -1,5 +1,7 @@
 // Runs each time the editor attaches to the container (devcontainer.json, postAttachCommand). Fails loudly when a
-// credential from the developer's own machine, or an API key, is inside the container (docs/guides/working-with-agents.md, "Set up once").
+// credential from the developer's own machine, or an API key, is inside the container (docs/guides/working-with-agents.md,
+// "Set up once"); when the container user can run anything as root or reach any host, so the firewall is off or can be
+// turned off; or when a git hook is installed, since it would run on the developer's next commit, on the host too.
 // Prints no credential, only which kind was found. Self-test: `node .devcontainer/check-credentials.js --self-test`.
 const { spawnSync } = require('child_process');
 
@@ -25,8 +27,9 @@ function problems(env, exec) {
   for (const k of ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN']) {
     if (env[k]) out.push(`${k} is set: Claude Code would use it instead of your subscription, at API rates. Remove it from the container.`);
   }
+  const gitConfig = exec('git', ['config', '--get-regexp', '^(credential\\..*helper|core\\.hookspath)$']).stdout.split('\n');
   // shortcut: recognises VS Code's forwarded helper by "vscode" in its command; another editor's helper isn't caught
-  if (/vscode/i.test(exec('git', ['config', '--get-regexp', 'credential\\..*helper']).stdout)) {
+  if (gitConfig.some(l => /^credential\./i.test(l) && /vscode/i.test(l))) {
     out.push("git uses the editor's forwarded credential helper, so your own login is reachable: turn off sharing git credentials with containers in the editor, then rebuild.");
   }
   if (env.SSH_AUTH_SOCK && exec('ssh-add', ['-l']).status === 0) {
@@ -36,12 +39,22 @@ function problems(env, exec) {
   if (gh.status === 0 && !gh.stdout.trim().startsWith('github_pat_')) {
     out.push("gh is logged in with a token that isn't fine-grained: log in with the agent's token only (docs/guides/working-with-agents.md).");
   }
+  if (exec('sudo', ['-n', 'true']).status === 0) {
+    out.push('The container user can run any command as root, so the agent could turn the firewall off: rebuild the container from .devcontainer/Dockerfile.');
+  }
+  if (exec('curl', ['-s', '--max-time', '5', '-o', '/dev/null', 'https://example.com']).status === 0) {
+    out.push("The container can reach any host: the firewall isn't running. Rebuild, and read the postStartCommand output.");
+  }
+  const hooks = exec('ls', ['-A', '.git/hooks']).stdout.split('\n').filter(h => h && !h.endsWith('.sample'));
+  if (hooks.length || gitConfig.some(l => /^core\.hookspath/i.test(l))) {
+    out.push(`Git hooks are installed (${hooks.join(', ') || 'core.hooksPath'}): they run on every commit, on your own machine too. Check who added them before your next commit.`);
+  }
   return out;
 }
 
 if (process.argv[2] === '--self-test') {
   const assert = require('assert');
-  const fake = (results) => (cmd) => results[cmd] || { status: 1, stdout: '' };
+  const fake = (results) => (cmd) => results[cmd] || { status: cmd === 'curl' ? 7 : 1, stdout: cmd === 'ls' ? 'pre-commit.sample\n' : '' };
   const clean = fake({ gh: { status: 0, stdout: 'github_pat_abc\n' } });
   assert.deepStrictEqual(problems({}, clean), [], 'clean container');
   assert.deepStrictEqual(problems({}, fake({})), [], 'gh not logged in is fine');
@@ -52,12 +65,18 @@ if (process.argv[2] === '--self-test') {
   assert.deepStrictEqual(problems({ SSH_AUTH_SOCK: '/tmp/s' }, clean), [], 'an agent with no keys is fine');
   assert.match(problems({}, fake({ gh: { status: 0, stdout: 'gho_admin' } }))[0], /fine-grained/);
   for (const p of problems({}, fake({ gh: { status: 0, stdout: 'gho_secretvalue' } }))) assert(!p.includes('gho_secretvalue'), 'never prints the token');
+  const gh = { status: 0, stdout: 'github_pat_x' };
+  assert.match(problems({}, fake({ gh, sudo: { status: 0, stdout: '' } }))[0], /as root/);
+  assert.match(problems({}, fake({ gh, curl: { status: 0, stdout: '' } }))[0], /any host/);
+  assert.match(problems({}, fake({ gh, ls: { status: 0, stdout: 'pre-commit.sample\npost-checkout\n' } }))[0], /post-checkout/);
+  assert.match(problems({}, fake({ gh, git: { status: 0, stdout: 'core.hookspath /tmp/h\n' } }))[0], /core\.hooksPath/);
+  assert.deepStrictEqual(problems({}, fake({ gh, git: { status: 0, stdout: 'credential.helper store\n' } })), [], 'a non-editor helper is not flagged');
   console.log('self-test OK');
 } else {
   const found = problems(process.env, run);
   if (found.length) {
-    console.error(`Credentials check failed (docs/guides/working-with-agents.md, "Set up once"):\n- ${found.join('\n- ')}`);
+    console.error(`Container check failed (docs/guides/working-with-agents.md, "Set up once"):\n- ${found.join('\n- ')}`);
     process.exit(1);
   }
-  console.log('Credentials check OK: no host login, SSH key or API key in this container.');
+  console.log('Container check OK: no host login, SSH key or API key; sudo limited; outbound traffic filtered; no git hooks.');
 }

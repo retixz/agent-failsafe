@@ -1,5 +1,10 @@
 # 1. Work is tracked where the agent can read and write it
 
+> **TL;DR**
+> - **What:** One issue per piece of work, which people and agents both read and update, linked to its branch and PR.
+> - **Why:** Context windows fill and people go on leave. The reasons and dead ends must live where the next session can read them.
+> - **Start with:** The git host's issues, with the templates in [`reference/.github/ISSUE_TEMPLATE/`](../reference/.github/ISSUE_TEMPLATE/task.md).
+
 **The rule.** Every piece of work (task, bug, refactor, incident) has one place that people and agents both read and update: the goal, the findings, the plan, the changes, the handoffs. It is linked to its branch and its PR.
 
 ## Why

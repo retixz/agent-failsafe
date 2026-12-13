@@ -22,6 +22,7 @@ Read each principle's page, then answer its "Check your repo" questions from the
 
 - Issues and their upkeep: `gh issue list --state all --limit 100 --json number,state,createdAt,closedAt,labels,assignees,body`; ticket keys of other trackers in `git log --oneline -200` and `git branch -a`.
 - Protection: `gh ruleset list`, `gh ruleset check <default branch>`, `gh repo view --json viewerPermission,defaultBranchRef`; whether `gh` uses a fine-grained token (from `gh auth status`; never print the token).
+- Data: signals that customer data is within reach: personal or financial fields in schemas, migrations and models; seed or fixture data copied from production; agent credentials in `.env.example` for databases, vaults or production APIs. Training settings and plan type can't be seen from the repository: ask.
 - Files: agent instruction files of every agent and their size, `.claude/settings.json` (memory, deny and ask rules, hooks), `CODEOWNERS`, `.devcontainer/` and what it mounts, CI workflows and their triggers, `docs/`, ADRs, release notes, runbooks, whether `.gitignore` covers `.env` (`git check-ignore .env`).
 
 Never open `.env` or any secrets file, never read the developer's personal Claude memory, and don't run `gh api` or anything that writes.
@@ -33,7 +34,7 @@ One message. Open with the biggest gaps in one or two sentences. Then one row pe
 | Priority | Principle | Today | Evidence | Recommended |
 |---|---|---|---|---|
 
-- **High**: a gap in the harness (7) or sensitive data (5), or the developer is an admin and the agent uses their login.
+- **High**: a gap in the harness (7) or in principle 5's baseline, or the developer is an admin and the agent uses their login. Principle 5's second tier is High only when one of its signals ("When you hold customer data") is present; with none, say the baseline is enough.
 - **Medium**: any other principle not in place, or in place but not kept up.
 - **In place**: done and kept up.
 

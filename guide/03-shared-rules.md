@@ -1,5 +1,10 @@
 # 3. One set of rules for the team, reviewed like code
 
+> **TL;DR**
+> - **What:** One short `AGENTS.md` of specific rules the code doesn't show, imported by `CLAUDE.md`. No codebase overview.
+> - **Why:** In one study, an `AGENTS.md` cut agent runtime by 29% and output tokens by 17%. Overviews didn't help and cost tokens.
+> - **Start with:** Copy [`reference/AGENTS.md`](../reference/AGENTS.md) and fill in its `{{…}}`.
+
 **The rule.** Every teammate's agent follows the same short, specific rules, kept in the repository and changed through review: `AGENTS.md`, imported by `CLAUDE.md` (`@AGENTS.md`). Shared skills live in `.claude/skills/`.
 
 ## Why
