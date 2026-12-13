@@ -1,6 +1,6 @@
 # The ideas, compared with what a team already has
 
-One section per idea, in the order the `setup` skill asks them. Each has what to look for, what the idea gives and the evidence for it, and three options: **switch** to the workflow's way, a **hybrid** with what the team has, or **keep** theirs. Recommend the option that keeps the benefit for the least change; when a hybrid keeps the same benefits, it wins.
+One section per idea. The `setup` skill asks about the gaps first, by priority, and confirms the ideas already in place in one question. Each has what to look for, what the idea gives and the evidence for it, and three options: **switch** to the workflow's way, a **hybrid** with what the team has, or **keep** theirs. Recommend the option that keeps the benefit for the least change; when a hybrid keeps the same benefits, it wins.
 
 The evidence is in the README ("Evidence"), with its links. Say how strong each piece is. Where there is no study, say the case rests on reasoning.
 
@@ -115,7 +115,7 @@ Continuous delivery drops `releases/` to a "manual steps" line in the PR templat
 
 README idea 6; ADR 0004; `harness.md`.
 
-**Look for**: CODEOWNERS, protected branches or rulesets (named in CI or docs; checking them on the host takes `gh api`, which is not read in phase 1), required checks, the developer's role (`viewerPermission`), whether `gh` uses a fine-grained token, an existing devcontainer or remote machines.
+**Look for**: CODEOWNERS, rulesets on the protected branches (`gh ruleset list`, `gh ruleset check <branch>`), required checks, the developer's role (`viewerPermission`), whether `gh` uses a fine-grained token, an existing devcontainer or remote machines.
 
 **What it gives**: the stops hold even when the agent is wrong or misled, because the agent can't change their enforced copy; settings and hooks are guards on top.
 

@@ -29,9 +29,9 @@ Then, in Claude Code, from the root of your project:
 
 The skill:
 
-1. **Explores, read-only**: your stack, agent files, docs, branches, pipelines, environments, and how the team works today: which tracker holds the work and how well it is kept up, whether agent memory is on, where knowledge and decisions live, who deploys, how the repository is protected.
-2. **Reports** what it found, per idea.
-3. **Compares, one idea at a time**: what the idea gives, the evidence for it and how strong it is, and three options: switch to this workflow's way, a hybrid with what you have (keep Jira and give the agent a way in, for example), or keep yours. It leads with its recommendation; when a hybrid keeps the same benefits, it recommends the hybrid ([`skills/setup/ideas.md`](skills/setup/ideas.md)).
+1. **Explores, read-only**, after checking `gh` is installed and signed in: your stack, agent files, docs, branches, pipelines, environments, and how the team works today: which tracker holds the work and how well it is kept up, whether agent memory is on, where knowledge and decisions live, who deploys, how the repository is protected.
+2. **Reports** what it found, gaps first: the harness and sensitive data lead when they have gaps.
+3. **Confirms what's already in place in one question, then compares each gap**: what the idea gives, the evidence for it and how strong it is, and three options: switch to this workflow's way, a hybrid with what you have (keep Jira and give the agent a way in, for example), or keep yours. It leads with its recommendation; when a hybrid keeps the same benefits, it recommends the hybrid ([`skills/setup/ideas.md`](skills/setup/ideas.md)).
 4. **Proposes a plan** from your choices: every file it would create or change. **Then waits for your OK.**
 5. **Writes** the files, merging into what you have, checks its work, and hands over without committing. The hard stops it built are marked `unreviewed` until a person reviews them.
 
