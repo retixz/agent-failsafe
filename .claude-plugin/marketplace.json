@@ -1,0 +1,8 @@
+{
+  "name": "ai-workflow-boilerplate",
+  "description": "The AI workflow setup skill.",
+  "owner": { "name": "retixz" },
+  "plugins": [
+    { "name": "ai-workflow", "source": "./", "description": "Explore, compare and tailor the AI workflow to a project (/ai-workflow:setup)." }
+  ]
+}

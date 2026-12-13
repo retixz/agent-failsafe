@@ -7,7 +7,10 @@ Read first, in this boilerplate:
 2. `template/docs/guides/agent-tools.md`: what agents may read by default, and how to decide which tools they need.
 3. `template/docs/guides/harness.md`: the hard stops, and why a person reviews every one you build.
 4. `template/docs/guides/working-with-agents.md`: how Claude Code is wired to the shared files.
-5. The rest of `template/`.
+5. `skills/setup/ideas.md`: per idea, what to look for in the target, the evidence, and the options: switch, a hybrid with what the team has, or keep theirs.
+6. The rest of `template/`.
+
+The `setup` skill (`skills/setup/SKILL.md`) runs these steps as a conversation, one idea at a time. Without it, follow them here.
 
 ## 1. Look at the target before asking anything
 
@@ -34,6 +37,7 @@ One message, a short list, each question with your best guess. Usually:
 - Which model providers the organisation allows for this project's logs and test data, and whether production logs may be read by agents (the default).
 - Who has admin rights on the repository, and where agents run: the devcontainer (recommended), each developer's session, or remote machines (`harness.md`, "Isolation"). Suggest an engine from what you found (`harness.md`, "Choosing the engine"): Docker Desktop if the team already uses Docker and its licence fits (personal, education, open source, or under 250 employees and $10 million revenue); Podman if it doesn't or the team already uses Podman; Codespaces if the repository is already set up for it or agents must stay off developers' machines. Each developer may use another engine that runs the devcontainer format. The devcontainer is for repositories the team trusts.
 - Any rule in `why-we-work-this-way.md` they don't want.
+- For each idea in `skills/setup/ideas.md`: what the team does today, and your recommendation (switch, hybrid or keep). When a hybrid keeps the same benefits, recommend it.
 
 ## 3. Analyse which tools the agent needs
 
@@ -51,7 +55,7 @@ Rank them: logs first, then settings (key names), dev and test data, deployed ve
 
 Present to the developer, and wait for their OK before writing anything:
 
-1. **Rules**: one row per rule in `why-we-work-this-way.md`: adopt, adapt (how), or skip (why).
+1. **Rules**: one row per idea in `skills/setup/ideas.md`: switch, hybrid (which one) or keep, and one row per rule in `why-we-work-this-way.md`: adopt, adapt (how), or skip (why).
 2. **Claude Code**: the files in `.claude/` and `CLAUDE.md`, and what each developer must set themselves (`working-with-agents.md`: the agent's token, and managed settings if the organisation uses them).
 3. **Structure**: where `docs/system/`, `docs/platform/`, `docs/decisions/`, `docs/guides/`, `releases/`, `support/` and `tools/agent/` go in the target (or the target's existing equivalents), and what moves or merges.
 4. **Tools and data**: the ranked list from step 3, the disclosure layers per tool, and the draft `data-policy.json` with the fields left for the developer to classify.
@@ -65,6 +69,20 @@ Typical adaptations:
 - **Not GitHub** → GitLab (`glab`, `.gitlab/issue_templates/`, `.gitlab/merge_request_templates/`), Gitea or Bitbucket: rewrite the commands and template paths, keep the rules.
 - **The target has ADRs, docs or runbooks already** → keep their place, names and numbering; add only what is missing.
 - **A library or CLI with no environments** → `tools/agent/` and `support/` may be just the CI and tracker rows; say so instead of building tools.
+
+## Optional parts
+
+A part left out takes its mentions with it. Where each one is mentioned in `template/`:
+
+| Part | Leave out when | Also edit |
+|---|---|---|
+| `tools/agent/`, `.env.example`, ADR 0005 | No environments or data for agents to read (a library, a CLI) | `AGENTS.md`, `.claude/settings.json` (the `tools/agent` ask rule), `.claude/hooks/no-env.js` (its message), `.claude/skills/checkpoint/SKILL.md`, `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/bug.md` and `incident.md`, `.github/workflows/harness.yml` (the self-tests step and the `tools/agent` check: check another harness path instead), `docs/README.md`, `docs/decisions/0004` and `README.md`, `docs/guides/` (all four), `gitignore.append` |
+| `support/` | No operation to support | `AGENTS.md`, `.claude/skills/checkpoint/SKILL.md`, `.github/ISSUE_TEMPLATE/bug.md` and `incident.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `docs/README.md`, ADR 0001, `why-we-work-this-way.md`, `working-with-agents.md` |
+| `releases/` | Continuous delivery with no manual steps | the same as `support/`, plus `.github/ISSUE_TEMPLATE/task.md` and `docs/guides/branching.md` |
+| Issue templates and the `backlog` issue | A hybrid tracker (`ideas.md`, idea 1) | `AGENTS.md` ("Work tracking"), `.claude/skills/checkpoint/SKILL.md`, `docs/README.md`, ADR 0001, `why-we-work-this-way.md`, `working-with-agents.md`, `support/README.md` |
+| `.devcontainer/` | Agents run in the developer's session or on remote machines | `.claude/settings.json`, `.github/CODEOWNERS`, `.github/workflows/harness.yml`, `harness.md` (inventory: layer 2 empty), `working-with-agents.md` |
+
+If the target already has a folder named like one of ours (a `harness/`, a `support/` for something else), pick another name and say so in the plan.
 
 ## 5. Write the files
 
@@ -94,7 +112,7 @@ Typical adaptations:
 
 ## 7. Check
 
-- No placeholders left: `grep -rn '{{' <files you wrote>` finds nothing.
+- No placeholders left: `grep -rnE '\{\{[A-Z]' <files you wrote>` finds nothing (Go templates and CI expressions use `{{ .x }}` and `${{ x }}`, which this skips).
 - Every path and link in the files you wrote exists in the target.
 - `node tools/agent/env.js`, `node tools/agent/redact.js`, `node tools/agent/policy.js`, `node .claude/hooks/no-env.js --self-test` and `node .devcontainer/check-credentials.js --self-test` print `self-test OK` (or the ports' self-tests pass), and each new tool runs read-only against dev and shows no hidden field.
 - If the developer has an engine: the devcontainer builds, and `check-credentials.js` prints "Credentials check OK" on attach.

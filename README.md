@@ -1,6 +1,6 @@
 # AI Workflow Boilerplate
 
-**A team setup for Claude Code that any git project can adopt, whatever its language or hosting.** You don't copy it by hand: you give it to Claude Code, which looks at your project and tailors it, with your OK at every step.
+**A team setup for Claude Code that any git project can adopt, whatever its language or hosting.** You don't copy it by hand: you install it as a Claude Code plugin and run one skill, which looks at how your team works today, compares it with each idea and its evidence, and tailors the setup, with your OK at every step.
 
 It gives a team:
 
@@ -12,20 +12,30 @@ It gives a team:
 
 ## Quick start
 
-From the root of your project, tell your coding agent:
+Install the plugin once:
 
-```text
-Apply the workflow in https://github.com/retixz/ai-workflow-boilerplate to this project: follow its APPLY.md.
+```bash
+claude plugin marketplace add retixz/ai-workflow-boilerplate
+claude plugin install ai-workflow@ai-workflow-boilerplate
 ```
 
-Your agent will:
+Then, in Claude Code, from the root of your project:
 
-1. Read your project: stack, existing agent files, docs, branches, pipelines, environments, where logs and data live.
-2. Ask only what it couldn't find, with its best guess for each question.
-3. Work out which tools it needs to read your logs, settings and test data safely.
-4. Propose a plan: per rule, adopt, adapt or skip, and every file it would create or change. **Then wait for your OK.**
-5. Write the files, merging into what you have instead of overwriting it.
-6. Check its work, and hand over without committing. The hard stops it built are marked `unreviewed` until a person reviews them.
+```text
+/ai-workflow:setup
+```
+
+`/ai-workflow:setup explore-only` stops after the comparison and changes no file.
+
+The skill:
+
+1. **Explores, read-only**: your stack, agent files, docs, branches, pipelines, environments, and how the team works today: which tracker holds the work and how well it is kept up, whether agent memory is on, where knowledge and decisions live, who deploys, how the repository is protected.
+2. **Reports** what it found, per idea.
+3. **Compares, one idea at a time**: what the idea gives, the evidence for it and how strong it is, and three options: switch to this workflow's way, a hybrid with what you have (keep Jira and give the agent a way in, for example), or keep yours. It leads with its recommendation; when a hybrid keeps the same benefits, it recommends the hybrid ([`skills/setup/ideas.md`](skills/setup/ideas.md)).
+4. **Proposes a plan** from your choices: every file it would create or change. **Then waits for your OK.**
+5. **Writes** the files, merging into what you have, checks its work, and hands over without committing. The hard stops it built are marked `unreviewed` until a person reviews them.
+
+Without the plugin, tell any coding agent: `Apply the workflow in https://github.com/retixz/ai-workflow-boilerplate to this project: follow its APPLY.md.`
 
 ## The ideas
 
@@ -66,7 +76,9 @@ Details and the exact settings: [`working-with-agents.md`](template/docs/guides/
 
 | Path | What |
 |---|---|
-| [`APPLY.md`](APPLY.md) | The steps the agent follows to tailor this to a project |
+| [`skills/setup/`](skills/setup/SKILL.md) | The `setup` skill: explore, compare per idea, plan, apply; `ideas.md` holds per idea what to look for, the evidence, and the switch, hybrid and keep options |
+| `.claude-plugin/` | The plugin manifest and the marketplace that installs it |
+| [`APPLY.md`](APPLY.md) | The steps the skill (or any agent) follows to tailor this to a project, and which files mention each optional part |
 | [`template/docs/guides/why-we-work-this-way.md`](template/docs/guides/why-we-work-this-way.md) | Every rule, the problem behind it, what was rejected, what it costs |
 | [`template/docs/guides/harness.md`](template/docs/guides/harness.md) | The hard stops by layer, how they're built and accepted, the inventory of who reviewed what, the reviewer's checklist, database and vault examples |
 | [`template/docs/guides/agent-tools.md`](template/docs/guides/agent-tools.md) | What agents may read by default, which tools a project needs, how to build them so they can't leak or change anything |

@@ -1,0 +1,9 @@
+{
+  "name": "ai-workflow",
+  "version": "0.1.0",
+  "description": "Set up a team's way of working with Claude Code in any git project: explores what the team has, compares it with each idea and its evidence, and tailors the workflow with the developer's OK.",
+  "author": { "name": "retixz" },
+  "repository": "https://github.com/retixz/ai-workflow-boilerplate",
+  "license": "MIT",
+  "keywords": ["workflow", "agents-md", "harness", "devcontainer", "onboarding"]
+}
