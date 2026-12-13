@@ -1,0 +1,14 @@
+{
+  "name": "ai-workflow-boilerplate",
+  "description": "The AI workflow guide's audit skill.",
+  "owner": {
+    "name": "retixz"
+  },
+  "plugins": [
+    {
+      "name": "ai-workflow",
+      "source": "./",
+      "description": "Audit a repository against the AI workflow guide, read-only (/ai-workflow:audit)."
+    }
+  ]
+}

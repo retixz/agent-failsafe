@@ -1,0 +1,17 @@
+{
+  "name": "ai-workflow",
+  "version": "0.2.0",
+  "description": "Read-only audit of a repository against the AI workflow guide: reports the gaps first, with the evidence and a recommended option per principle, and points to the guide page and reference files that close each one.",
+  "author": {
+    "name": "retixz"
+  },
+  "repository": "https://github.com/retixz/ai-workflow-boilerplate",
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "agents-md",
+    "harness",
+    "devcontainer",
+    "audit"
+  ]
+}

@@ -1,0 +1,11 @@
+# Harness files (docs/guides/harness.md): a change needs a review by one of these people, never only by an agent.
+# A ruleset or branch protection must require code owner review for this to be a hard stop.
+/tools/agent/                     {{HARNESS_OWNERS}}
+/.claude/                         {{HARNESS_OWNERS}}
+/.gitignore                       {{HARNESS_OWNERS}}
+/.github/CODEOWNERS               {{HARNESS_OWNERS}}
+# every workflow, not only harness.yml: any workflow can read the repository's secrets
+/.github/workflows/               {{HARNESS_OWNERS}}
+/.devcontainer/                   {{HARNESS_OWNERS}}
+/docs/guides/harness.md           {{HARNESS_OWNERS}}
+/AGENTS.md                        {{HARNESS_OWNERS}}
