@@ -8,11 +8,11 @@
 2. [**Knowledge lives in the repository; agent memory is off.**](guide/02-knowledge-and-memory.md) Rules in `AGENTS.md`, knowledge in `docs/`, changed through reviewed PRs.
 3. [**One set of rules for the team, reviewed like code.**](guide/03-shared-rules.md) Short, specific rules in `AGENTS.md`, imported by `CLAUDE.md`; no codebase overview.
 4. [**Agents read; people change environments.**](guide/04-people-change-environments.md) Deploys, writes and pipeline runs need the developer's OK, one at a time.
-5. [**Agents debug with evidence, never with sensitive data.**](guide/05-evidence-without-sensitive-data.md) Production through its logs only, vaults by key name only, test data through a hide-by-default policy.
+5. [**Agents debug with evidence, never with sensitive data.**](guide/05-evidence-without-sensitive-data.md) A baseline for every project: no secrets in reach, training off, leaked secrets rotated. When the agent can reach customer data, also: production through its logs only, vaults by key name only, test data through a hide-by-default policy.
 6. [**Current truth and history live apart.**](guide/06-current-truth-and-history.md) `docs/` says what is true now; issues hold the journey; ADRs hold why; a checkpoint turns a session into a handoff.
 7. [**A harness, not trust.**](guide/07-harness.md) Every danger has a hard stop the agent can't change: a limited agent token, an isolated place to run, rulesets with code owner review. A person reviews every stop.
 
-If you take only two, take 7 and 5: they are what hold when an agent misreads a rule or is steered by text it read.
+If you take only two, take 7 and principle 5's baseline: they hold when an agent misreads a rule or is steered by text it read, and they cost almost nothing. Principle 5's second tier costs more, and is worth it only when customer data is within reach.
 
 ## How to use it
 

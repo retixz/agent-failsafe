@@ -18,7 +18,7 @@ How the team works with Claude Code on this repository: what each developer sets
 
 - **Rules**: `CLAUDE.md` holds only `@AGENTS.md`.
 - **Memory off**: `autoMemoryEnabled: false` in `.claude/settings.json`.
-- **Secrets**: `permissions.deny` on `.env` files for Claude's file tools; the `.claude/hooks/no-env.js` hook refuses shell commands that name `.env`.
+- **Secrets**: `permissions.deny` on `.env` files for Claude's file tools; the `.claude/hooks/no-env.js` hook refuses shell commands that name `.env`, and recursive searches that read ignored files (`grep -r`): use `rg` or `git grep`, which skip them.
 - **Commands**: `allow` for routine git and issue work; `ask` before `gh api`, a pipeline run or editing a harness file; `deny` for force pushes, secrets, variables, `gh auth`, repository settings and merges. Deny and ask rules hold in every mode, auto and bypass included; allow rules only spare prompts. All of them are guards ([principle 7](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/07-harness.md), layer 4).
 
 Claude Code changes fast: when a setting stops working, check its docs and fix it in a PR. Personal preferences go in your own config, never in the repository: `~/.claude/CLAUDE.md`, `.claude/settings.local.json` (gitignored), your user settings.
@@ -63,8 +63,9 @@ Anything not listed is reviewed before use: what it can read, what it can change
    3. Run **Dev Containers: Reopen in Container**. `check-credentials.js` runs on each attach and must print "Credentials check OK".
    4. Inside, log `gh` in with the agent's token (step 2), then run `claude` and sign in with your Claude subscription: if no browser opens, copy the login URL to your browser and paste the code back. Both logins are kept in volumes across rebuilds. Never set `ANTHROPIC_API_KEY` there: it would bill at API rates.
 4. **Access** to the environments the tools read: {{ACCESS: who grants it, how to request it}}.
-5. **Secrets**: copy `.env.example` to `.env` and fill in what you have access to, or export the values from your password manager. Never paste them anywhere.
-6. **Check it works**: `gh issue list --assignee @me`.
+5. **Secrets**: copy `.env.example` to `.env` and fill in what you have access to, or export the values from your password manager. Never paste them anywhere. If one ever shows up in a session, rotate it.
+6. **Training off**: on a personal Claude plan, turn off model training in claude.ai's privacy settings, or use the organisation's commercial plan for this code.
+7. **Check it works**: `gh issue list --assignee @me`.
 
 ## A piece of work, start to end
 

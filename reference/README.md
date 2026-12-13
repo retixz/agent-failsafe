@@ -6,7 +6,7 @@ Tested pieces to copy into a project, one principle at a time ([adopting a piece
 |---|---|---|
 | `AGENTS.md`, `CLAUDE.md` | [3](../guide/03-shared-rules.md) | The shared rules, and the one-line import that makes Claude Code read them |
 | `.claude/settings.json` | [2](../guide/02-knowledge-and-memory.md), [4](../guide/04-people-change-environments.md), [7](../guide/07-harness.md) | Memory off; allow, ask and deny rules; the `.env` hook wired in |
-| `.claude/hooks/no-env.js` | [5](../guide/05-evidence-without-sensitive-data.md), [7](../guide/07-harness.md) | Refuses shell commands that name `.env` (a guard; `--self-test`) |
+| `.claude/hooks/no-env.js` | [5](../guide/05-evidence-without-sensitive-data.md), [7](../guide/07-harness.md) | Refuses shell commands that name `.env`, and recursive searches that read ignored files (a guard; `--self-test`) |
 | `.claude/skills/checkpoint/` | [6](../guide/06-current-truth-and-history.md) | Writes the state into the issue, docs, ADRs, releases and support; handoffs |
 | `.devcontainer/` | [7](../guide/07-harness.md) | A container for the agent (any engine), and `check-credentials.js`, which fails when the developer's own logins or an API key reach it (`--self-test`) |
 | `.github/ISSUE_TEMPLATE/`, `PULL_REQUEST_TEMPLATE.md` | [1](../guide/01-work-tracking.md), [6](../guide/06-current-truth-and-history.md) | Task, bug and incident templates; the PR checklist |
