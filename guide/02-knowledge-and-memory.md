@@ -1,5 +1,10 @@
 # 2. Knowledge lives in the repository; agent memory is off
 
+> **TL;DR**
+> - **What:** Team knowledge goes in `AGENTS.md` and `docs/`, changed through PRs. Claude Code's auto memory is off.
+> - **Why:** A rule in one developer's agent memory reaches nobody else and nobody reviews it, and anything the agent reads can poison it.
+> - **Start with:** `autoMemoryEnabled: false` in [`reference/.claude/settings.json`](../reference/.claude/settings.json).
+
 **The rule.** What an agent needs to know about the project lives in the repository, changed through reviewed PRs: rules in `AGENTS.md`, knowledge in `docs/`. Claude Code's auto memory is off for the repository.
 
 ## Why

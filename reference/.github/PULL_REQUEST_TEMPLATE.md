@@ -4,7 +4,7 @@ Fixes #
 
 ## Tested
 
-- [ ] What ran (tests, local run, an environment), record ids, results
+- [ ] What ran (tests, local run, an environment), record ids, results; what couldn't be checked
 
 ## Kept up to date
 

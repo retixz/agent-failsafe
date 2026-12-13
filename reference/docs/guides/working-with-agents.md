@@ -57,7 +57,7 @@ Anything not listed is reviewed before use: what it can read, what it can change
    4. If the team uses the devcontainer (step 3), do steps 2 and 3 inside it instead: the token goes there, and only there.
 
    Other git hosts: the same, with their own limited tokens (GitLab: a project access token).
-3. **The devcontainer**, if the team uses it ([principle 7](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/07-harness.md), "The devcontainer" and "Choosing the engine"):
+3. **The devcontainer**, if the team uses it ([`harness.md`](harness.md), "The devcontainer" and "Choosing the engine"):
    1. Install a container engine ({{CONTAINER_ENGINE: the team's pick, e.g. Docker Desktop, or Podman with `dev.containers.dockerPath: podman`}}) and VS Code's Dev Containers extension. On Windows, clone the repository inside WSL2.
    2. In VS Code's settings, turn off sharing git credentials with containers and copying `~/.gitconfig`, and stop any SSH agent on your machine while you work in the container.
    3. Run **Dev Containers: Reopen in Container**. `check-credentials.js` runs on each attach and must print "Credentials check OK".
@@ -72,7 +72,7 @@ Anything not listed is reviewed before use: what it can read, what it can change
 1. **Issue**: pick an open one and assign yourself, or ask your agent to create one from the template. Agents only change issues assigned to you.
 2. **Branch**: `feature/<issue>-<short>`.
 3. **Evidence**: the agent reads the docs of the area, then the logs, data and configuration through `tools/agent/`, and writes its findings and plan into the issue. Review the plan before the code.
-4. **Change and test**.
+4. **Change and check**: the agent runs the tests and the app and looks at the result itself (the page, the output, the logs), fixing until it works, and says what it couldn't check. Your time goes on the plan and the review. Allow rules for the build, test and run commands in `.claude/settings.json` keep the loop from stopping on prompts.
 5. **Deploy yourself**, or approve each deploy. Agents never change environments on their own.
 6. **Keep it current in the same change**: the issue, `docs/`, an ADR for a real choice, `releases/` for anything another environment needs, `support/` for a new way to diagnose or fix.
 7. **PR** with `Fixes #<issue>`, checklist filled, then leave it for review.

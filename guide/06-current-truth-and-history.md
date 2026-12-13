@@ -1,5 +1,10 @@
 # 6. Current truth and history live apart
 
+> **TL;DR**
+> - **What:** `docs/` says what is true now. The issue holds the journey, ADRs hold the why, and `/checkpoint` turns a session into a handoff.
+> - **Why:** A new session should start from the current truth, not from a transcript, and shouldn't propose rejected ideas again.
+> - **Start with:** The [`docs/`](../reference/docs/README.md) skeleton and the [`checkpoint`](../reference/.claude/skills/checkpoint/SKILL.md) skill.
+
 **The rule.** `docs/` and `support/` say what is true now. The issue holds the journey. An ADR holds why. `releases/` holds what another environment needs. At the end of a task, or when leaving, the `checkpoint` skill turns the session into a handoff anyone can continue from.
 
 ## Why

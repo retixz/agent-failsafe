@@ -8,6 +8,7 @@ Only what the code doesn't already tell you. No overview of the codebase: agents
 
 - Versions change with upgrades: read them from {{VERSION_SOURCE}}, never assume them. Check the official docs for that version ({{DOCS_LINKS}}) before assuming an API, option or flag exists.
 - Build, test, run: {{BUILD_TEST_RUN_COMMANDS}}.
+- See a change working: {{VERIFY: how you see the result yourself, e.g. the local URL and a headless browser for a web app, the output for a CLI, which logs to read for a service; the seed data a local run uses}}.
 - {{NON_OBVIOUS: conventions, generated files not to edit, commands that look right but aren't; delete this line if there are none}}
 
 ## Where knowledge lives
@@ -59,6 +60,7 @@ All work is tracked in this repository's issues, with `{{TRACKER_CLI}}`. Every t
 - **The repository is the only memory.** Don't rely on, or write to, your agent's own memory. Something worth remembering → propose a change to this file or `docs/`.
 - **Use what exists first**: the framework's standard features, the project's own helpers and dependencies. Custom code or a new dependency only when the issue or an ADR says so.
 - **Evidence before conclusions**: read the logs, the settings' key names and the test data through `tools/agent/` instead of guessing from code.
+- **Check your own work before handing it over.** Run the tests and the app, and look at the result yourself (the page, the output, the logs) instead of asking the developer to try it. Fix what you find and run it again. Then say what ran and what you couldn't check. A local run needs no OK while it changes nothing others use; run it against seed or fixture data, never a shared dev or test database, and open only the local app or a throwaway environment in a browser.
 - **Agents don't change environments.** No deploys, no writes to databases, configuration stores or queues. A call that writes, a pipeline run, a change in a shared tool: only with the developer's OK for that one action. An OK is not reused for the next one.
 - **Credentials**: never read, print or commit them. `.env` (gitignored) is read only by the tools; never open it, not even from the shell.
 - **No sensitive data** ([guide, principle 5](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/05-evidence-without-sensitive-data.md)): production is debugged from its logs only; vaults show you key names, never values, so when an issue may come from a vault key, name the key and ask the developer to check it; dev and test data only through `tools/agent/`, which shows what `tools/agent/data-policy.json` allows and hides the rest. Never work around any of it (renaming a column, selecting into another name, decoding a pseudonym, reading the source another way). Need a hidden field? Ask the developer to classify it in a reviewed change.

@@ -43,3 +43,71 @@ For the harness owner, on every `harness` PR:
 - [ ] A change to `.claude/settings.json` adds no broad allow rule (`Bash(gh *)`, `Bash(git *)`, a bare `Bash`) and removes no ask or deny rule.
 - [ ] The inventory row has your name and today's date.
 
+
+## The devcontainer
+
+`.devcontainer/` uses the open devcontainer format, so each developer picks the engine (below). Why it is layer 2 of the harness: [the guide, principle 7](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/07-harness.md#isolation-where-the-agent-runs). It holds:
+
+- `devcontainer.json`: the base image (the project's own, or `mcr.microsoft.com/devcontainers/base:ubuntu`), Node, the GitHub CLI and Claude Code (Anthropic's `claude-code` feature), a non-root user, and two volumes so the Claude login and the agent's GitHub token survive a rebuild. Nothing from the host is mounted but the repository.
+- `check-credentials.js`, run each time the editor attaches: it fails, without printing any value, when the container holds an Anthropic API key, the editor's forwarded git credentials, a forwarded SSH agent with keys, or a `gh` login that isn't a fine-grained token.
+
+The rules that keep it layer 2:
+
+- **Nothing more mounted**: no `~/.ssh`, no `~/.config/gh` from the host, no cloud CLI folders, and never the Docker socket (it gives the host's root). The definition is a harness file: code owners review it, and a change takes effect only when the developer rebuilds.
+- **No forwarding from the editor**: VS Code's Dev Containers reuses the host's git credential helper, forwards a running SSH agent and copies `~/.gitconfig` by default, which brings your own login back in. Turn those off in the editor's Dev Containers settings (search for "git credential" and "copy git config"; for SSH, don't run an agent on the host while you work in the container), and let `check-credentials.js` confirm it.
+- **Subscription, not API billing**: Claude Code prefers `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_API_KEY` or an `apiKeyHelper` over the subscription login, and bills those at API rates. None goes into the container; if Claude Code ever asks whether to use an API key it found, answer no.
+- **Trusted repositories only.** There is no outbound firewall: the container can reach any host. It keeps the developer's own credentials away from the agent; it doesn't stop what is inside (the Claude login, the agent's token, the tools' dev credentials) from being sent out by code or text the agent runs into, so it is for repositories the team trusts. Anthropic's reference container (`.devcontainer/` in the `anthropics/claude-code` repository) adds a default-deny firewall, for teams that need egress control too.
+
+Inside it, running without prompts is reasonable: the worst the agent reaches is the container, the repository and its limited token. If managed settings disable bypass mode, use auto mode.
+
+### Choosing the engine
+
+| Engine | When | Note |
+|---|---|---|
+| Docker Desktop | The default: what VS Code and Anthropic's examples assume | Free for personal use, education, non-commercial open source and businesses under 250 employees **and** under $10 million revenue; paid otherwise |
+| Podman 5+ | Docker Desktop's licence doesn't fit, or the team prefers rootless containers | VS Code setting `dev.containers.dockerPath: podman` |
+| Rancher Desktop, Colima | A free engine with the Docker CLI | Not officially supported by VS Code |
+| GitHub Codespaces | Agents off developers' machines entirely, or no local engine allowed | The same `devcontainer.json`, in the cloud; billed per hour; the Claude login can come from `claude setup-token` as a `CLAUDE_CODE_OAUTH_TOKEN` Codespaces secret |
+
+On Windows, the engines run in WSL2: keep the repository on the WSL2 filesystem, not under `C:\`, or file access in the container is slow.
+
+## Examples of system-side stops
+
+Drafts for the systems' owners; adapt to the real database, vault and log store.
+
+```sql
+-- PostgreSQL, dev and test only: a role that can only read views without personal or secret columns
+CREATE SCHEMA agent;
+CREATE VIEW agent.customers AS
+  SELECT id, status, created_at, (email IS NOT NULL) AS has_email
+  FROM public.customers;
+CREATE ROLE agent_ro LOGIN;            -- password set by the owner, given to developers through the vault
+ALTER ROLE agent_ro SET default_transaction_read_only = on;
+GRANT USAGE ON SCHEMA agent TO agent_ro;
+GRANT SELECT ON ALL TABLES IN SCHEMA agent TO agent_ro;
+-- views read the base tables with their owner's rights, so agent_ro needs no grant on public.customers;
+-- check nothing in public is granted to PUBLIC or agent_ro: \dp public.*
+```
+
+```hcl
+# HashiCorp Vault (KV v2): see which keys exist, on every environment; read nothing
+path "kv/metadata/*" { capabilities = ["list"] }
+# no "read" on kv/data/* or kv/metadata/*: values and metadata details stay with the developer
+```
+
+Claude Code managed settings, installed by an administrator of each machine (or delivered by the organisation), where a normal user and so the agent can't write: `C:\Program Files\ClaudeCode\managed-settings.json` on Windows, `/Library/Application Support/ClaudeCode/managed-settings.json` on macOS, `/etc/claude-code/managed-settings.json` on Linux and WSL. Nothing in the repository's or a user's settings overrides a managed key; deny rules apply in every mode. Still layer 4: the deny rules are patterns.
+
+```json
+{
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "deny": [
+      "Bash(gh secret *)", "Bash(gh variable *)", "Bash(gh auth *)",
+      "Bash(gh repo edit *)", "Bash(gh repo delete *)", "Bash(gh pr merge *)",
+      "Bash(git push --force *)", "Bash(git push -f *)"
+    ]
+  }
+}
+```
+
+Add `"disableAutoMode": "disable"` if the team wants every unlisted command to come back to the developer instead of auto mode's classifier, and `"allowManagedPermissionRulesOnly": true` if only the organisation may set permission rules (then the repository's rules and each developer's "don't ask again" are ignored: copy the ones the team needs into the managed file).
