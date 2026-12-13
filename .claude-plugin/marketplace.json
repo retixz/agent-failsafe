@@ -1,8 +1,14 @@
 {
   "name": "ai-workflow-boilerplate",
-  "description": "The AI workflow setup skill.",
-  "owner": { "name": "retixz" },
+  "description": "The AI workflow guide's audit skill.",
+  "owner": {
+    "name": "retixz"
+  },
   "plugins": [
-    { "name": "ai-workflow", "source": "./", "description": "Explore, compare and tailor the AI workflow to a project (/ai-workflow:setup)." }
+    {
+      "name": "ai-workflow",
+      "source": "./",
+      "description": "Audit a repository against the AI workflow guide, read-only (/ai-workflow:audit)."
+    }
   ]
 }

@@ -1,5 +1,5 @@
 // Runs each time the editor attaches to the container (devcontainer.json, postAttachCommand). Fails loudly when a
-// credential from the developer's own machine, or an API key, is inside the container (docs/guides/harness.md, "Isolation").
+// credential from the developer's own machine, or an API key, is inside the container (docs/guides/working-with-agents.md, "Set up once").
 // Prints no credential, only which kind was found. Self-test: `node .devcontainer/check-credentials.js --self-test`.
 const { spawnSync } = require('child_process');
 
@@ -56,7 +56,7 @@ if (process.argv[2] === '--self-test') {
 } else {
   const found = problems(process.env, run);
   if (found.length) {
-    console.error(`Credentials check failed (docs/guides/harness.md, "Isolation"):\n- ${found.join('\n- ')}`);
+    console.error(`Credentials check failed (docs/guides/working-with-agents.md, "Set up once"):\n- ${found.join('\n- ')}`);
     process.exit(1);
   }
   console.log('Credentials check OK: no host login, SSH key or API key in this container.');

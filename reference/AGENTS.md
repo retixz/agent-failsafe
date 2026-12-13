@@ -1,6 +1,6 @@
 # {{PROJECT_NAME}}
 
-Rules for the coding agent working in this repository (Claude Code, through `CLAUDE.md`). The reasons behind them: `docs/guides/why-we-work-this-way.md`. Setup: `docs/guides/working-with-agents.md`.
+Rules for the coding agent working in this repository (Claude Code, through `CLAUDE.md`). The reasons behind them: [the AI workflow guide](https://github.com/retixz/ai-workflow-boilerplate/tree/main/guide). Setup: `docs/guides/working-with-agents.md`.
 
 ## The project
 
@@ -39,7 +39,7 @@ All work is tracked in this repository's issues, with `{{TRACKER_CLI}}`. Every t
 - **New work**: before implementing, check that no issue covers it (`gh issue list --search "<words>" --state all`), then write the body from the template (`.github/ISSUE_TEMPLATE/task.md`, `bug.md` or `incident.md`, without its front matter) and create it assigned to your developer: `gh issue create --title "<what>" --body-file <file> --label task --assignee @me`. Tell the developer the link.
 - **Status**: open and unassigned = proposed; assigned = in progress; label `blocked` = waiting on someone (say who in a comment); closed = done, by a merged PR with `Fixes #<n>` or by the developer.
 - **Keep the issue current while working**: the body holds the truth now (findings, plan with ticks, changes, tests), edited in place; read it first and keep what others wrote. Progress and handoffs go in comments.
-- **Branches**: `feature/<n>-<short>`, `bugfix/<n>-<short>`, `hotfix/<n>-<short>` (`docs/guides/branching.md`).
+- **Branches**: `feature/<n>-<short>`, `bugfix/<n>-<short>`, `hotfix/<n>-<short>`; deleted once merged.
 - **Backlog**: findings not acted on go as a checklist line (file:line, evidence) in the issue labelled `backlog`. When one is picked, it becomes its own issue and its line is removed.
 - **No time estimates** in issues.
 - **Checkpoint** (end of a task, or leaving mid-task): the `checkpoint` skill (`.claude/skills/checkpoint/SKILL.md`).
@@ -61,7 +61,7 @@ All work is tracked in this repository's issues, with `{{TRACKER_CLI}}`. Every t
 - **Evidence before conclusions**: read the logs, the settings' key names and the test data through `tools/agent/` instead of guessing from code.
 - **Agents don't change environments.** No deploys, no writes to databases, configuration stores or queues. A call that writes, a pipeline run, a change in a shared tool: only with the developer's OK for that one action. An OK is not reused for the next one.
 - **Credentials**: never read, print or commit them. `.env` (gitignored) is read only by the tools; never open it, not even from the shell.
-- **No sensitive data** (`docs/guides/agent-tools.md`, "What agents may read"): production is debugged from its logs only; vaults show you key names, never values, so when an issue may come from a vault key, name the key and ask the developer to check it; dev and test data only through `tools/agent/`, which shows what `tools/agent/data-policy.json` allows and hides the rest. Never work around any of it (renaming a column, selecting into another name, decoding a pseudonym, reading the source another way). Need a hidden field? Ask the developer to classify it in a reviewed change.
+- **No sensitive data** ([guide, principle 5](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/05-evidence-without-sensitive-data.md)): production is debugged from its logs only; vaults show you key names, never values, so when an issue may come from a vault key, name the key and ask the developer to check it; dev and test data only through `tools/agent/`, which shows what `tools/agent/data-policy.json` allows and hides the rest. Never work around any of it (renaming a column, selecting into another name, decoding a pseudonym, reading the source another way). Need a hidden field? Ask the developer to classify it in a reviewed change.
 - **A secret or a person's data in a log, or anywhere in tool output**: stop, don't repeat it anywhere, tell the developer, and open a bug issue that names the code that logs it and where it showed up, without the value. It is a bug in the code: the fix is to stop logging it.
 - **Skills, prompts and MCP servers from outside the repository**: only those listed in `docs/guides/working-with-agents.md`, after review.
 - **Comments**: a docblock on each function (what it does, its parameters, what it returns). Other comments only when the code can't explain itself; one short line.

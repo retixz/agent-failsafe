@@ -1,4 +1,4 @@
-# Runs the template's own self-tests and checks its JSON settings, so a change can't break what projects copy.
+# Runs the reference files' own self-tests and checks its JSON settings, so a change can't break what projects copy.
 name: Self-test
 
 on:
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: template
+        working-directory: reference
     steps:
       # pinned to commit SHAs: a moving tag could change what runs
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,7 +36,7 @@ jobs:
             node -e "JSON.parse(require('fs').readFileSync('$f', 'utf8'))" || { echo "Invalid JSON: $f" >&2; exit 1; }
           done
 
-      - name: Plugin manifests and skill links
+      - name: Plugin manifests and the audit's files
         working-directory: .
         run: |
           node -e '
@@ -44,8 +44,24 @@ jobs:
             const p = JSON.parse(fs.readFileSync(".claude-plugin/plugin.json", "utf8"));
             const m = JSON.parse(fs.readFileSync(".claude-plugin/marketplace.json", "utf8"));
             if (!p.name || !m.name || !m.owner?.name || !m.plugins?.some(x => x.name === p.name && x.source)) throw new Error("plugin or marketplace manifest incomplete");
-            const skill = fs.readFileSync("skills/setup/SKILL.md", "utf8");
-            for (const [, link] of skill.matchAll(/\]\(([^)#]+)\)/g)) if (!fs.existsSync("skills/setup/" + link)) throw new Error("broken link in SKILL.md: " + link);
-            for (const f of ["APPLY.md", "template"]) if (!fs.existsSync(f)) throw new Error("the skill needs " + f + " at the plugin root");
+            if (!fs.existsSync("skills/audit/SKILL.md")) throw new Error("skills/audit/SKILL.md missing");
+            for (const f of ["guide/01-work-tracking.md", "guide/07-harness.md", "reference/README.md"]) if (!fs.existsSync(f)) throw new Error("the audit needs " + f + " at the plugin root");
             console.log("plugin OK");
+          '
+
+      - name: Relative links in Markdown
+        working-directory: .
+        run: |
+          node -e '
+            const fs = require("fs"), path = require("path");
+            const files = ["README.md", "CONTRIBUTING.md"];
+            const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => { const f = path.join(d, e.name); e.isDirectory() ? walk(f) : f.endsWith(".md") && files.push(f); });
+            ["guide", "reference", "skills"].forEach(walk);
+            let bad = 0;
+            for (const f of files) for (const [, l] of fs.readFileSync(f, "utf8").matchAll(/\]\(([^)\s]+)\)/g)) {
+              if (/^(https?:|mailto:|#)/.test(l)) continue;
+              if (!fs.existsSync(path.join(path.dirname(f), l.split("#")[0]))) { console.error(f + ": " + l); bad++; }
+            }
+            if (bad) process.exit(1);
+            console.log("links OK");
           '

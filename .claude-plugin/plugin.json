@@ -1,9 +1,17 @@
 {
   "name": "ai-workflow",
-  "version": "0.1.1",
-  "description": "Set up a team's way of working with Claude Code in any git project: explores what the team has, compares it with each idea and its evidence, and tailors the workflow with the developer's OK.",
-  "author": { "name": "retixz" },
+  "version": "0.2.0",
+  "description": "Read-only audit of a repository against the AI workflow guide: reports the gaps first, with the evidence and a recommended option per principle, and points to the guide page and reference files that close each one.",
+  "author": {
+    "name": "retixz"
+  },
   "repository": "https://github.com/retixz/ai-workflow-boilerplate",
   "license": "MIT",
-  "keywords": ["workflow", "agents-md", "harness", "devcontainer", "onboarding"]
+  "keywords": [
+    "workflow",
+    "agents-md",
+    "harness",
+    "devcontainer",
+    "audit"
+  ]
 }

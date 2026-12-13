@@ -1,6 +1,6 @@
 # tools/agent: read the environments
 
-For developers and coding agents. Which tools a project needs and how to build them: `docs/guides/agent-tools.md`. Settings: `.env.example` at the repository root.
+For developers and coding agents. Which tools a project needs and how to build them: [guide, principle 5](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/05-evidence-without-sensitive-data.md). Settings: `.env.example` at the repository root.
 
 | Answers | Command | Needs |
 |---|---|---|
@@ -14,7 +14,7 @@ Add `--env staging|prod` to read another environment. Keys are `DEV_NAME`, `STAG
 
 - Every tool here is read-only unless its row says it writes: those only with the developer's OK for each call.
 - Tools that grant permissions are run by the developer.
-- What tools may read, by default: production logs; vault key names, never values; dev and test data (`docs/guides/agent-tools.md`, "What agents may read").
+- What tools may read, by default: production logs; vault key names, never values; dev and test data ([guide, principle 5](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/05-evidence-without-sensitive-data.md)).
 - Dev and test records are shown as `data-policy.json` allows (`policy.js`): public fields as they are, personal ones as pseudonyms, secret and unclassified ones hidden. Need a hidden field? The developer classifies it in a reviewed change.
 - Secrets and recognisable personal data are masked in everything a tool prints (`env.js`, `redact.js`). Never add an option to print them, and never rename a field in a query to get past the policy or the mask.
 - `.env` is never read or printed by an agent; the tools read it (`env.js`), after the shell environment.

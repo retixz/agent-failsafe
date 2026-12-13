@@ -1,6 +1,32 @@
-# Tools for agents: which, and how
+# 5. Agents debug with evidence, never with sensitive data
 
-An agent that can only read code guesses. With the real log line and the real error it finds the cause. This page is how to decide which tools a project needs and how to build them so they can't leak secrets or change environments. The tools themselves are listed in `tools/agent/README.md`.
+**The rule.** Agents read the evidence debugging needs (logs, key names, synthetic test data) through read-only tools, and nothing sensitive: production through its logs only, vaults by key name only, dev and test data through a policy that hides every field not classified as safe. A secret or a person's data in a log is a bug in the code, fixed there.
+
+## Why
+
+An agent that can only read code guesses; with the real log line and the real error it finds the cause. But read-only access stops an agent from changing anything, not from printing a vault secret or a customer's record, and what is printed has already left: it is in the model provider's request and maybe in an issue. Masking by pattern can't fix this alone: it only knows what someone thought of. Hiding by default turns "a new column leaks until someone notices" into "a new column is hidden until someone classifies it".
+
+**Evidence.** OWASP's Top 10 for LLM applications lists *Sensitive Information Disclosure* and *Excessive Agency*, both mitigated by least privilege and minimal tools ([OWASP LLM06](https://genai.owasp.org/llmrisk/llm06:2025-excessive-agency/)). GitGuardian found 6.4% of public repositories with Copilot active leaked at least one secret, against 4.6% of all public repositories ([GitGuardian, 2025](https://www.gitguardian.com/state-of-secrets-sprawl-report-2025)): observational vendor data, it shows the risk, not that the assistant caused it. Meta's *Agents Rule of Two*: an agent that reads untrusted input shouldn't also hold sensitive data ([Meta](https://ai.meta.com/blog/practical-ai-agent-security/)).
+
+## Check your repo
+
+- Where do logs, data, settings and secrets live, per environment? Which scripts or CLIs does the team already use to read them?
+- Are dev and test data real copies or synthetic?
+- What can the agent's credentials read today: vault values, production data, personal columns?
+- Does the code log personal data or secrets? Each one is a bug to open, not a reason to mask harder.
+- Which model providers may the organisation's data go to?
+
+## Options
+
+| Option | Keeps | Costs | When |
+|---|---|---|---|
+| **Switch: the defaults below** | Evidence for debugging, nothing sensitive in the agent's context | A policy file to keep current; sometimes a field to classify | The default |
+| **Hybrid: synthetic data readable in full** | The same, when nothing in dev and test comes from production | Proving the data is synthetic | Dev and test data are generated |
+| Keep agents reading real data | Convenience | Customer data in a model provider's requests | Only with the organisation's written OK, as an ADR and a reviewed stop (principle 7) |
+
+A project with no environments or data for agents (a library, a CLI) needs none of the tools: the test suite and the CI's CLI are its evidence.
+
+**Rejected.** Read access to vault values "to debug configuration": the agent only needs to know which key is involved. Production database access "for hard bugs": better logs fix the next bug too. Masking harder when a log leaks: the code that logs it is the bug. A production copy in dev "because it is only dev": it is still customer data, now in more places. Trusting the agent not to print it: it can't know what it hasn't seen.
 
 ## What agents may read, by default
 
@@ -19,7 +45,7 @@ Agents have no access to sensitive data. They read what debugging needs and noth
 - **Production: logs only.** If the logs aren't enough to debug something, the fix is better logging (a reviewed change to the code), not access for the agent.
 - **A secret or a person's data in a log is a bug in the code, not in the workflow.** The agent opens a bug issue that names the code that logs it and the log source, without repeating the value, and the code is fixed to stop logging it. Until then the shallow mask (`redact.js`) on log output catches the common shapes.
 
-A team can grant more, for example a masked view of production data, but only as a decision (an ADR) and as a reviewed hard stop (`harness.md`).
+A team can grant more, for example a masked view of production data, but only as a decision (an ADR) and as a reviewed hard stop (principle 7).
 
 ## Deciding which tools
 
@@ -45,7 +71,7 @@ A tool can **change** an environment, and it can **disclose** what is in it. Rea
 
 **Against changes**: read-only by construction (below).
 
-**Against disclosure**, strongest first. Use every layer the project can; each one catches what the one above misses. Layers 1 and 2 are hard stops of the harness (`harness.md`): they hold even when an agent doesn't cooperate, and a person reviews them. Layers 3 and 4 live in code the agent can bypass: they stop accidents, not a determined or confused agent. Layer 5 is both: secret scanning and push protection are hard stops on the git host; deny rules and the hook are guards.
+**Against disclosure**, strongest first. Use every layer the project can; each one catches what the one above misses. Layers 1 and 2 are hard stops of the harness ([principle 7](07-harness.md)): they hold even when an agent doesn't cooperate, and a person reviews them. Layers 3 and 4 live in code the agent can bypass: they stop accidents, not a determined or confused agent. Layer 5 is both: secret scanning and push protection are hard stops on the git host; deny rules and the hook are guards.
 
 1. **No access the defaults don't allow.** No agent credential for production data, production APIs, or any vault value. Dev and test hold synthetic or anonymised data, never a production copy.
 2. **Credentials that can't read the sensitive parts.** A vault policy that can only list (no read on any path). A log reader role that can query logs and nothing else. In dev and test, a database role that reads masking views, or has column grants without the personal and secret columns. What the credential can't read, no tool bug can print.
@@ -53,7 +79,7 @@ A tool can **change** an environment, and it can **disclose** what is in it. Rea
 4. **A shallow mask on everything printed** (`env.js`, `redact.js`), logs above all: every `.env` value, provider token formats, keys, JWTs, credentials in URLs, emails, card numbers (Luhn-checked), IBANs (checksum-checked), crashes included. It catches the common shapes of the code bugs above, not every leak.
 5. **Guards outside the tools**: agents can't read `.env` (file-tool deny rules, the Claude hook on shell commands); secret scanning and push protection on the repository catch what slips into a commit, issue or PR.
 
-Is the model provider allowed to process even logs and synthetic data (contract, retention, region)? That is the organisation's decision, not the agent's; write it down in `working-with-agents.md`.
+Is the model provider allowed to process even logs and synthetic data (contract, retention, region)? That is the organisation's decision, not the agent's; write it down in the team's [`working-with-agents.md`](../reference/docs/guides/working-with-agents.md), "Data and the model provider".
 
 ## Building a tool
 
@@ -69,3 +95,9 @@ Is the model provider allowed to process even logs and synthetic data (contract,
 ## Recording a tool
 
 One row in `tools/agent/README.md`: what it answers, the command, which environments, what it needs (network, access, a token). Any tool that writes is marked as such.
+
+## Reference files
+
+- [`reference/tools/agent/`](../reference/tools/agent/README.md): `env.js` (no setting reaches the console), `policy.js` and `data-policy.json` (hide by default, pseudonyms), `redact.js` (a shallow mask). Each runs its own self-test: `node <file>`.
+- [`reference/.env.example`](../reference/.env.example): settings layout, `<ENV>_<NAME>` keys.
+- [`reference/.claude/hooks/no-env.js`](../reference/.claude/hooks/no-env.js) and the `.env` deny rules in [`reference/.claude/settings.json`](../reference/.claude/settings.json).
