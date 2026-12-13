@@ -1,33 +1,34 @@
 # Working with coding agents
 
-How the team works with coding agents on this repository: one set of rules, one set of skills, one set of tools, one place for the work. The agents' instructions are in [`AGENTS.md`](../../AGENTS.md); this page is for the developer. The reasons: [why-we-work-this-way.md](why-we-work-this-way.md).
+How the team works with Claude Code on this repository: one set of rules, one set of skills, one set of tools, one place for the work. The agent's instructions are in [`AGENTS.md`](../../AGENTS.md); this page is for the developer. The reasons: [why-we-work-this-way.md](why-we-work-this-way.md).
 
-## What every agent shares
+## What the team shares
 
 | What | Where |
 |---|---|
-| Rules | `AGENTS.md` |
-| Skills (`checkpoint`, and any the team adds) | `.agents/skills/<name>/SKILL.md` |
+| Rules | `AGENTS.md`, imported by `CLAUDE.md` |
+| Skills (`checkpoint`, and any the team adds) | `.claude/skills/<name>/SKILL.md` |
+| Permission rules, hooks, memory off | `.claude/settings.json`, `.claude/hooks/` |
 | Tools to read the environments | `tools/agent/` ([README](../../tools/agent/README.md)) |
 | Work | issues in {{GIT_HOST}}, templates in `.github/ISSUE_TEMPLATE/` |
 | PR checklist | `.github/PULL_REQUEST_TEMPLATE.md` |
-| Hard stops around every agent, and who reviewed them | `docs/guides/harness.md` |
+| Hard stops around the agent, and who reviewed them | `docs/guides/harness.md` |
 
-## Per agent
+## Claude Code settings
 
-What makes each agent read the shared files, keeps it away from secrets, and turns its private memory off. Items marked **you** are user or admin settings that can't be committed: set them once.
+- **Rules**: `CLAUDE.md` holds only `@AGENTS.md`.
+- **Skills**: `.claude/skills/checkpoint/` (`/checkpoint`).
+- **Memory off**: `autoMemoryEnabled: false` in `.claude/settings.json`.
+- **Secrets**: `permissions.deny` on `.env` files for Claude's file tools; the `.claude/hooks/no-env.js` hook refuses shell commands that name `.env`.
+- **Commands**: `allow` for routine git and issue work; `ask` before `gh api`, a pipeline run or editing a harness file; `deny` for force pushes, secrets, variables, `gh auth`, repository settings and merges. Deny and ask rules hold in every mode, auto and bypass included; allow rules only spare prompts. All of them are guards (`harness.md`, layer 4).
 
-| Agent | Rules | Skills | Memory off | Secrets |
-|---|---|---|---|---|
-| **Claude Code** | `CLAUDE.md` = `@AGENTS.md` | `.claude/skills/checkpoint/` points to `.agents/skills/` | `autoMemoryEnabled: false` in `.claude/settings.json` | `permissions.deny` `Read(./.env)` for file tools; the `.claude/hooks/no-env.js` hook refuses shell commands that name `.env`; `permissions.ask` before editing harness files. Modes that skip permission prompts also skip that ask: the code owners review still holds |
-| **Gemini CLI** | `.gemini/settings.json` → `context.fileName: "AGENTS.md"` | reads `.agents/skills/`; `/checkpoint` from `.gemini/commands/` | `tools.exclude: ["save_memory"]` in `.gemini/settings.json` | `.geminiignore` |
-| **Antigravity** | reads `AGENTS.md` | reads `.agents/skills/` | **you**: Settings, turn off Knowledge (and conversation history if your team wants) | **you**: keep *Agent Gitignore Access* off; `.env` is in `.gitignore`. Terminal commands can still read files, so keep command approval on |
-| **OpenAI Codex** | reads `AGENTS.md` | reads `.agents/skills/` (`$checkpoint`) | **you**: `[features] memories = false` in `~/.codex/config.toml` | no file deny: rely on the rule in `AGENTS.md`, the sandbox, and secrets in the shell environment rather than a `.env` file |
-| **GitHub Copilot** | reads `AGENTS.md` (VS Code agent mode, CLI, cloud agent, code review) | reads `.agents/skills/` | `chat.copilot.memory.enabled: false` in `.vscode/settings.json`; **admin**: Copilot Memory off in the repository or organization settings; CLI: `/memory off` | **admin**: content exclusion for `.env*`; rely on the rule in `AGENTS.md` |
+These settings were checked in {{CHECKED_MONTH}}; Claude Code changes fast, so when one stops working, check its docs and fix this list in a PR.
 
-Agents change fast. These settings were checked in {{CHECKED_MONTH}}; when one stops working, check the agent's docs and fix this table in a PR.
+Personal preferences go in your own config, never in the repository: `~/.claude/CLAUDE.md`, `.claude/settings.local.json` (gitignored), your user settings.
 
-Personal preferences go in your own config, never in the repository: `~/.claude/CLAUDE.md`, `.claude/settings.local.json` (gitignored), your agent's user settings.
+## When the agent is blocked
+
+The agent asks before what isn't allowed yet. In Claude Code's auto mode it doesn't ask for unlisted commands: a classifier decides, but ask and deny rules still apply. When a rule, the hook or the token stops it, the agent says what was blocked and which rule would allow it. "Don't ask again" (Claude Code) saves the rule for you only, in `.claude/settings.local.json`. A rule the whole team needs goes into `.claude/settings.json` in a PR, reviewed as a harness change: never a broad one like `Bash(gh *)`. Something the token itself refuses is not a setting to change: do it yourself, or ask a harness owner whether the token should allow it.
 
 ## Data and the model provider
 
@@ -44,10 +45,29 @@ Anything not listed here is reviewed before use: what it can read, what it can c
 ## Set up once
 
 1. {{RUNTIME_SETUP: what to install for the project and for tools/agent}}.
-2. **Tracker CLI**: install `{{TRACKER_CLI}}` and log in with the account that has access to this repository. Agents use it to read and update issues.
-3. **Access** to the environments the tools read: {{ACCESS: who grants it, how to request it}}.
-4. **Secrets**: copy `.env.example` to `.env` and fill in what you have access to, or export the values from your password manager. Never paste them anywhere.
-5. **Your agent**: start it from the repository root, and set the **you** items above.
+2. **A token for your agent**: it works for you, under your name, but with a token that can do the daily work and nothing more (what it may and may not do, and why: `harness.md`, "The agent's GitHub token"). Even more so if you are an admin of the repository.
+   1. On GitHub: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Repository access: only this repository. Permissions: exactly those in that table, nothing else. Pick an expiry and renew it when it ends.
+   2. Install `{{TRACKER_CLI}}`, then log it and git in with that token only:
+
+      ```bash
+      gh auth logout            # your own login, if there is one
+      gh auth login             # choose "Paste an authentication token"
+      gh auth setup-git         # git push uses the same token
+      gh auth status            # only the new token is listed
+      ```
+
+   3. Remove every other GitHub entry from your OS credential store (Windows Credential Manager, macOS Keychain), so the agent can't fall back to your own login. Do admin work in the browser.
+   4. If the team runs agents in the devcontainer (`harness.md`, "Isolation"), do steps 2 and 3 inside it instead: the token goes there, and only there, and your own login stays on your machine.
+
+   Other git hosts: the same, with their own limited tokens (GitLab: a project access token).
+3. **The devcontainer** (if the team uses it; `harness.md`, "The devcontainer" and "Choosing the engine"):
+   1. Install a container engine ({{CONTAINER_ENGINE: the team's pick, e.g. Docker Desktop, or Podman with `dev.containers.dockerPath: podman`}}) and VS Code's Dev Containers extension. On Windows, clone the repository inside WSL2.
+   2. In VS Code's settings, turn off sharing git credentials with containers and copying `~/.gitconfig`, and stop any SSH agent on your machine while you work in the container.
+   3. Run **Dev Containers: Reopen in Container**. `check-credentials.js` runs on each attach and must print "Credentials check OK".
+   4. Inside, log `gh` in with the agent's token (step 2), then run `claude` and sign in with your Claude subscription: if no browser opens, copy the login URL to your browser and paste the code back. Both logins are kept in volumes across rebuilds. Never set `ANTHROPIC_API_KEY` there: it would bill at API rates.
+4. **Access** to the environments the tools read: {{ACCESS: who grants it, how to request it}}.
+5. **Secrets**: copy `.env.example` to `.env` and fill in what you have access to, or export the values from your password manager. Never paste them anywhere.
+6. **Your agent**: start it from the repository root, and set the **you** items above.
 
 Check it works:
 
@@ -64,7 +84,7 @@ gh issue list --assignee @me
 5. **Deploy yourself**, or approve each deploy. Agents never change environments on their own.
 6. **Keep it current in the same change**: the issue, `docs/`, an ADR for a real choice, `releases/` for anything another environment needs, `support/` for a new way to diagnose or fix.
 7. **PR** with `Fixes #<issue>`, checklist filled, then leave it for review.
-8. **Leaving mid-task**: ask for a checkpoint (`/checkpoint`, `$checkpoint`, or in words). The issue then holds a `Handoff` comment anyone can continue from.
+8. **Leaving mid-task**: ask for a checkpoint (`/checkpoint`, or in words). The issue then holds a `Handoff` comment anyone can continue from.
 
 ## Incidents
 

@@ -1,6 +1,6 @@
 # {{PROJECT_NAME}}
 
-Rules for every coding agent working in this repository: Claude Code, Gemini CLI, Antigravity, OpenAI Codex, GitHub Copilot and any other. The reasons behind them: `docs/guides/why-we-work-this-way.md`. Setup per agent: `docs/guides/working-with-agents.md`.
+Rules for the coding agent working in this repository (Claude Code, through `CLAUDE.md`). The reasons behind them: `docs/guides/why-we-work-this-way.md`. Setup: `docs/guides/working-with-agents.md`.
 
 ## The project
 
@@ -42,7 +42,7 @@ All work is tracked in this repository's issues, with `{{TRACKER_CLI}}`. Every t
 - **Branches**: `feature/<n>-<short>`, `bugfix/<n>-<short>`, `hotfix/<n>-<short>` (`docs/guides/branching.md`).
 - **Backlog**: findings not acted on go as a checklist line (file:line, evidence) in the issue labelled `backlog`. When one is picked, it becomes its own issue and its line is removed.
 - **No time estimates** in issues.
-- **Checkpoint** (end of a task, or leaving mid-task): the `checkpoint` skill (`.agents/skills/checkpoint/SKILL.md`).
+- **Checkpoint** (end of a task, or leaving mid-task): the `checkpoint` skill (`.claude/skills/checkpoint/SKILL.md`).
 - Issues are seen by the whole team: no secrets, no personal data, no private notes or paths from your own machine.
 
 ## Keep the shared knowledge current, in the same change

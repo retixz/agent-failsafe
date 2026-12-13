@@ -1,18 +1,32 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(git status *)", "Bash(git diff *)", "Bash(git log *)", "Bash(git show *)", "Bash(git branch *)",
+      "Bash(git fetch *)", "Bash(git pull *)", "Bash(git switch *)", "Bash(git add *)", "Bash(git commit *)", "Bash(git push *)",
+      "Bash(gh issue list *)", "Bash(gh issue view *)", "Bash(gh issue create *)", "Bash(gh issue edit *)", "Bash(gh issue comment *)",
+      "Bash(gh pr list *)", "Bash(gh pr view *)", "Bash(gh pr diff *)", "Bash(gh pr checks *)", "Bash(gh pr create *)",
+      "Bash(gh run list *)", "Bash(gh run view *)"
+    ],
     "deny": [
       "Read(./.env)",
-      "Read(./.env.local)"
+      "Read(./.env.local)",
+      "Read(./.env.*.local)",
+      "Read(./.env.development)",
+      "Read(./.env.test)",
+      "Read(./.env.staging)",
+      "Read(./.env.production)",
+      "Bash(git push --force *)", "Bash(git push -f *)", "Bash(git push --force-with-lease *)",
+      "Bash(gh secret *)", "Bash(gh variable *)", "Bash(gh auth *)",
+      "Bash(gh repo edit *)", "Bash(gh repo delete *)", "Bash(gh pr merge *)"
     ],
     "ask": [
+      "Bash(gh api *)", "Bash(gh workflow run *)", "Bash(gh run rerun *)",
       "Edit(./tools/agent/**)",
       "Edit(./.claude/**)",
-      "Edit(./.gemini/**)",
-      "Edit(./.geminiignore)",
-      "Edit(./.vscode/settings.json)",
       "Edit(./.gitignore)",
       "Edit(./.github/CODEOWNERS)",
-      "Edit(./.github/workflows/harness.yml)",
+      "Edit(./.github/workflows/**)",
+      "Edit(./.devcontainer/**)",
       "Edit(./docs/guides/harness.md)"
     ]
   },

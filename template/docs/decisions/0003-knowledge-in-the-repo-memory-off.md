@@ -8,7 +8,7 @@ Agents can keep a private memory: per machine or per account, written by the age
 
 ## Decision
 
-Agent memory is off for this repository: Claude Code (`autoMemoryEnabled: false` in `.claude/settings.json`), Gemini CLI (`save_memory` excluded in `.gemini/settings.json`), GitHub Copilot (Copilot Memory off in the repository settings and in `.vscode/settings.json`), Codex and Antigravity (per developer, `docs/guides/working-with-agents.md`). What an agent should know goes into `AGENTS.md` or `docs/`, in a reviewed change.
+Claude Code's auto memory is off for this repository (`autoMemoryEnabled: false` in `.claude/settings.json`). What an agent should know goes into `AGENTS.md` or `docs/`, in a reviewed change.
 
 ## Alternatives rejected
 

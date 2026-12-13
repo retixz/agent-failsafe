@@ -45,7 +45,7 @@ A tool can **change** an environment, and it can **disclose** what is in it. Rea
 
 **Against changes**: read-only by construction (below).
 
-**Against disclosure**, strongest first. Use every layer the project can; each one catches what the one above misses. Layers 1, 2 and 5 are hard stops of the harness (`harness.md`): they hold even when an agent doesn't cooperate, and a person reviews them. Layers 3 and 4 live in code the agent can bypass: they stop accidents, not a determined or confused agent.
+**Against disclosure**, strongest first. Use every layer the project can; each one catches what the one above misses. Layers 1 and 2 are hard stops of the harness (`harness.md`): they hold even when an agent doesn't cooperate, and a person reviews them. Layers 3 and 4 live in code the agent can bypass: they stop accidents, not a determined or confused agent. Layer 5 is both: secret scanning and push protection are hard stops on the git host; deny rules and the hook are guards.
 
 1. **No access the defaults don't allow.** No agent credential for production data, production APIs, or any vault value. Dev and test hold synthetic or anonymised data, never a production copy.
 2. **Credentials that can't read the sensitive parts.** A vault policy that can only list (no read on any path). A log reader role that can query logs and nothing else. In dev and test, a database role that reads masking views, or has column grants without the personal and secret columns. What the credential can't read, no tool bug can print.

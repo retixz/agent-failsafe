@@ -4,8 +4,8 @@ For developers and coding agents. Which tools a project needs and how to build t
 
 | Answers | Command | Needs |
 |---|---|---|
-| What we are working on | `gh issue list --assignee @me` | `gh auth login` |
-| What failed in CI | `gh run list`, `gh run view <id> --log-failed` | `gh auth login` |
+| What we are working on | `gh issue list --assignee @me` | `gh auth login` with the agent's token (`docs/guides/working-with-agents.md`) |
+| What failed in CI | `gh run list`, `gh run view <id> --log-failed` | the same token, Actions: read |
 | {{one row per tool: logs, data, configuration, deployed versions, …}} | `{{command}}` | {{network, access, token}} |
 
 Add `--env staging|prod` to read another environment. Keys are `DEV_NAME`, `STAGING_NAME`, `PROD_NAME`; a missing one is an error, never a fallback to dev.

@@ -35,6 +35,9 @@ jobs:
       - name: Claude Code hooks
         run: node .claude/hooks/no-env.js --self-test
 
+      - name: Devcontainer credentials check
+        run: node .devcontainer/check-credentials.js --self-test
+
       - name: Agent settings still hold the stops
         run: |
           node -e '

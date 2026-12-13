@@ -5,7 +5,7 @@ Every rule in `AGENTS.md` answers a problem that comes up when several developer
 ## The six ideas behind everything
 
 1. **The repository is the only memory.** What lives only in a chat, an agent's private memory or a developer's head is lost to the team and to the next agent session.
-2. **One set of rules for every agent.** Teammates pick their own agent; the workflow doesn't depend on it.
+2. **One set of rules for the team.** Everyone's Claude Code reads the same `AGENTS.md`, reviewed like code.
 3. **Agents read, people change environments.** Agents gather evidence and propose; deploys and writes go through a person, one action at a time.
 4. **No sensitive data by default.** Production is debugged from its logs; vaults are known by key name only; dev and test data is shown only as far as a reviewed policy allows.
 5. **Current truth and history live apart.** `docs/` says what is true now; the issue holds the journey; an ADR holds why; `releases/` holds what another environment needs; `support/` holds how to run it.
@@ -15,19 +15,19 @@ Every rule in `AGENTS.md` answers a problem that comes up when several developer
 
 ## Agents
 
-### One rules file, one set of skills, thin adapters
+### One agent, its rules in `AGENTS.md`
 
-**Rule.** All rules in `AGENTS.md`, all shared skills in `.agents/skills/`. Each agent gets only the small file it needs to read them (`CLAUDE.md`, `.gemini/settings.json`, `.claude/skills/` pointers).
+**Rule.** The team uses Claude Code. All rules in `AGENTS.md`, imported by `CLAUDE.md` (`@AGENTS.md`); shared skills in `.claude/skills/`. ADR 0002.
 
-**Problem.** With a file per agent the files drift: a rule added to one is missing for the colleague on another agent, and nobody notices.
+**Problem.** Rules kept in each developer's head or personal config reach nobody else. Configuring several agents means several sets of secret and memory settings to keep right, for agents nobody uses.
 
-**Rejected.** A file per agent (drift). Generated files (a build step nobody runs). Symlinks (break on Windows and in some agents).
+**Rejected.** Adapters for every agent now (settings to maintain for no one). Rules straight in `CLAUDE.md` (`AGENTS.md` is what most other agents read, so a second agent later needs no move).
 
-**Cost.** Rules must be written agent-neutral; agent-specific settings still live in each agent's config.
+**Cost.** Teammates who want another agent need its adapter and settings first, and an ADR.
 
 ### Agent memory off; knowledge in the repository
 
-**Rule.** Every agent's private memory is off for the repository. A fact worth remembering goes into `AGENTS.md` or `docs/` in a reviewed change.
+**Rule.** Claude Code's auto memory is off for the repository. A fact worth remembering goes into `AGENTS.md` or `docs/` in a reviewed change.
 
 **Problem.** Team rules end up in one developer's agent memory ("release notes list every step", "use the platform's defaults first"). Colleagues' agents don't know them, nobody reviews them, and a wrong one is never corrected.
 
@@ -75,7 +75,7 @@ Every rule in `AGENTS.md` answers a problem that comes up when several developer
 
 ### Checkpoint and handoff
 
-**Rule.** At the end of a task or when leaving, the checkpoint skill writes the state into the issue, `docs/`, ADRs, `releases/` and `support/`, and mid-task adds a Handoff: State, Next steps with commands, Open questions, Gotchas, Resume with. It doesn't commit or deploy.
+**Rule.** At the end of a task or when leaving, the checkpoint skill writes the state into the issue, `docs/`, ADRs, `releases/` and `support/`, and mid-task adds a Handoff: State, Next steps with commands, Open questions, Gotchas, Resume with. It commits and pushes only to the issue's branch; it never merges or deploys.
 
 **Problem.** Context windows fill, sessions compact, people go on leave. Without a handoff the reasons and the dead ends stay in the chat and the next session repeats them. The test: someone without the conversation continues from the issue alone.
 
@@ -125,13 +125,13 @@ Every rule in `AGENTS.md` answers a problem that comes up when several developer
 
 ### A harness, not trust
 
-**Rule.** Nothing dangerous depends on an agent following a rule. Each danger has a hard stop enforced outside the agent: by the systems (credentials, roles, policies), the agent's runtime (deny rules, hooks, asking before editing harness files) or the repository (code owners, a required `Harness` check). Agents may build stops; each has a test that proves it blocks, and a harness owner reviews it before it counts. `harness.md` lists every stop and who reviewed it. ADR 0004.
+**Rule.** Nothing dangerous depends on an agent following a rule. Each danger has a hard stop whose enforced copy the agent can't change: in the systems (credentials, roles, policies, and an agent token for the git host limited to the daily work), in where the agent runs (an isolated environment, if the team uses one) or in the repository (rulesets, code owners, a required `Harness` check). The agent's own settings, hooks and tools are guards on top, for accidents. Agents may build stops; each has a test that proves it blocks, and a harness owner reviews it before it counts. `harness.md` lists every stop and who reviewed it. ADR 0004.
 
-**Problem.** A rule is a request: an agent can misread it, lose it in a long session, or be steered by text it reads in a log, an issue or a web page. Masking in a tool can be bypassed by a script the agent writes itself. And an agent building its own safety measure can put the same blind spot into the measure and into its test, so the review has to be a person's.
+**Problem.** A rule is a request: an agent can misread it, lose it in a long session, or be steered by text it reads in a log, an issue or a web page. Masking in a tool can be bypassed by a script the agent writes itself, and a permission rule by a command written another way. An agent working with its developer's admin login could change the very rulesets review depends on, outside any PR. And an agent building its own safety measure can put the same blind spot into the measure and into its test, so the review has to be a person's.
 
-**Rejected.** Rules only (requests, not guarantees). Tool-side masking only (bypassable). Keeping agents away from safety code altogether (slower, and the review is what makes it safe, not who typed it).
+**Rejected.** Rules only (requests, not guarantees). Tool-side masking only (bypassable). Agent settings as hard stops (the agent can edit them). The developer's own login for the agent (accountability stays with the developer anyway; the admin rights are what it mustn't have). Keeping agents away from safety code altogether (slower, and the review is what makes it safe, not who typed it).
 
-**Cost.** Harness changes wait for a named reviewer. System-side stops need the systems' owners.
+**Cost.** Harness changes wait for a named reviewer. System-side stops need the systems' owners. Each developer keeps a second, limited token and renews it.
 
 ### Agents don't change environments
 
@@ -151,7 +151,7 @@ Every rule in `AGENTS.md` answers a problem that comes up when several developer
 
 **Rule.** Secrets outside the repository (`.env` gitignored, or a password manager), denied to agents' file tools and, for Claude Code, to its shell, read only by the tools, masked in everything they print. Never work around the mask.
 
-**Problem.** Anything in an agent's context can end up in an issue, a commit, a log or a model provider's request. Not every agent can deny a file, and terminal commands can read anything, so several layers matter more than any single setting.
+**Problem.** Anything in an agent's context can end up in an issue, a commit, a log or a model provider's request. A file deny rule doesn't cover the shell, and terminal commands can read anything, so several layers matter more than any single setting.
 
 ### Customer data and secret values: read-only is not enough
 

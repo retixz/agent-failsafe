@@ -31,7 +31,7 @@ Living knowledge: only what is true now. Update the file of the area you touched
 
 ## Guides (`docs/guides/`)
 
-- `working-with-agents.md`: setup per agent, and a piece of work from start to end.
+- `working-with-agents.md`: Claude Code's setup, and a piece of work from start to end.
 - `agent-tools.md`: which tools an agent needs, and how to build them safely.
 - `harness.md`: the hard stops around agents, how a person reviews them, and the inventory of who reviewed what.
 - `branching.md`: branches, releases, hotfixes.

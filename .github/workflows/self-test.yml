@@ -28,9 +28,10 @@ jobs:
           node tools/agent/redact.js
           node tools/agent/policy.js
           node .claude/hooks/no-env.js --self-test
+          node .devcontainer/check-credentials.js --self-test
 
       - name: JSON settings parse
         run: |
-          for f in .claude/settings.json .gemini/settings.json .vscode/settings.json tools/agent/data-policy.json; do
+          for f in .claude/settings.json .devcontainer/devcontainer.json tools/agent/data-policy.json; do
             node -e "JSON.parse(require('fs').readFileSync('$f', 'utf8'))" || { echo "Invalid JSON: $f" >&2; exit 1; }
           done
