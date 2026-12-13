@@ -33,10 +33,15 @@ jobs:
           node tools/agent/policy.js
 
       - name: Claude Code hooks
-        run: node .claude/hooks/no-env.js --self-test
+        run: |
+          node .claude/hooks/no-env.js --self-test
+          node .claude/hooks/protect-git.js --self-test
+          node .claude/hooks/verify.js --self-test
 
       - name: Devcontainer credentials check
-        run: node .devcontainer/check-credentials.js --self-test
+        run: |
+          node .devcontainer/check-credentials.js --self-test
+          bash -n .devcontainer/init-container.sh
 
       - name: Agent settings still hold the stops
         run: |
@@ -45,6 +50,8 @@ jobs:
             const need = (ok, what) => { if (!ok) { console.error("Missing: " + what); process.exitCode = 1; } };
             need((s.permissions?.deny || []).includes("Read(./.env)"), "deny Read(./.env)");
             need(s.autoMemoryEnabled === false, "autoMemoryEnabled: false");
-            need(JSON.stringify(s.hooks || {}).includes("no-env.js"), "the no-env.js hook");
+            for (const hook of ["no-env.js", "protect-git.js"]) need(JSON.stringify(s.hooks?.PreToolUse || []).includes(hook), "the " + hook + " hook");
+            need(JSON.stringify(s.hooks?.Stop || []).includes("verify.js"), "the verify.js Stop hook");
+            need((s.permissions?.deny || []).includes("Edit(./.git/**)"), "deny Edit(./.git/**)");
             need((s.permissions?.ask || []).some(r => r.includes("tools/agent")), "ask before editing tools/agent");
           '

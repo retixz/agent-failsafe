@@ -38,8 +38,9 @@ The agent adapts and merges; you decide which option fits and review the result.
 |---|---|
 | Anything | `git grep --untracked -nE '\{\{[A-Z]'` finds nothing in what you copied; every path and link in it exists |
 | `AGENTS.md`, `CLAUDE.md` | Claude Code started from the root loads `AGENTS.md` and offers `/checkpoint` |
-| `.claude/` | `node .claude/hooks/no-env.js --self-test`; in a session, `cat .env` and `grep -r <a key name> .` are refused |
-| `.devcontainer/` | `node .devcontainer/check-credentials.js --self-test`; the container builds, and on attach it prints "Credentials check OK" |
+| `.claude/` | Each hook's `--self-test` (`no-env.js`, `protect-git.js`, `verify.js`); in a session, `cat .env`, `grep -r <a key name> .` and `git config core.hooksPath /tmp` are refused; with a test broken, the agent sees the failure before it finishes |
+| `.devcontainer/` | `node .devcontainer/check-credentials.js --self-test`; the container builds, and on attach it prints "Container check OK"; inside, `curl https://example.com` fails |
+| `ai-review.yml` | A test PR adding a zero-width character and a broad allow rule gets a comment on both |
 | `tools/agent/` | `node tools/agent/env.js`, `redact.js` and `policy.js` print `self-test OK`; each new tool runs read-only against dev and shows no hidden field |
 | Secrets | `git check-ignore .env` confirms it is ignored |
 | Harness | Each stop's test fails when the stop is removed: break each one once and watch the test fail, then restore it. Inventory rows stay `unreviewed` until a harness owner reviews them |

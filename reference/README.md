@@ -5,12 +5,15 @@ Tested pieces to copy into a project, one principle at a time ([adopting a piece
 | File | Principle | What it is |
 |---|---|---|
 | `AGENTS.md`, `CLAUDE.md` | [3](../guide/03-shared-rules.md) | The shared rules, and the one-line import that makes Claude Code read them |
-| `.claude/settings.json` | [2](../guide/02-knowledge-and-memory.md), [4](../guide/04-people-change-environments.md), [7](../guide/07-harness.md) | Memory off; allow, ask and deny rules; the `.env` hook wired in |
+| `.claude/settings.json` | [2](../guide/02-knowledge-and-memory.md), [4](../guide/04-people-change-environments.md), [7](../guide/07-harness.md) | Memory off; allow, ask and deny rules; the hooks wired in |
 | `.claude/hooks/no-env.js` | [5](../guide/05-evidence-without-sensitive-data.md), [7](../guide/07-harness.md) | Refuses shell commands that name `.env`, and recursive searches that read ignored files (a guard; `--self-test`) |
+| `.claude/hooks/protect-git.js` | [7](../guide/07-harness.md) | Refuses shell commands that change git hooks, git configuration or remotes (a guard; `--self-test`) |
+| `.claude/hooks/verify.js` | [4](../guide/04-people-change-environments.md) | Stop hook: runs the project's checks when the agent finishes; two failed fixes, then the developer is told (fill in `COMMAND`; `--self-test`) |
 | `.claude/skills/checkpoint/` | [6](../guide/06-current-truth-and-history.md) | Writes the state into the issue, docs, ADRs, releases and support; handoffs |
-| `.devcontainer/` | [7](../guide/07-harness.md) | A container for the agent (any engine), and `check-credentials.js`, which fails when the developer's own logins or an API key reach it (`--self-test`) |
+| `.devcontainer/` | [7](../guide/07-harness.md) | A container for the agent (any engine) behind a default-deny firewall (`init-container.sh`, `allowed-domains.txt`), and `check-credentials.js`, which fails when the developer's own logins or an API key reach it, `sudo` is unrestricted, the firewall is off or a git hook is installed (`--self-test`) |
 | `.github/ISSUE_TEMPLATE/`, `PULL_REQUEST_TEMPLATE.md` | [1](../guide/01-work-tracking.md), [6](../guide/06-current-truth-and-history.md) | Task, bug and incident templates; the PR checklist |
 | `.github/CODEOWNERS`, `.github/workflows/harness.yml` | [7](../guide/07-harness.md) | Harness owners; the `Harness` check to require on every PR |
+| `.github/workflows/ai-review.yml`, `.github/ai-review.md` | [7](../guide/07-harness.md) | An AI security reviewer that comments on PRs, never approves or blocks (needs the `AI_REVIEW_API_KEY` secret) |
 | `docs/` | [2](../guide/02-knowledge-and-memory.md), [6](../guide/06-current-truth-and-history.md) | Knowledge index, `system/`, `platform/versions.md`, ADR template |
 | `docs/guides/working-with-agents.md` | all | The team's page for developers: setup once, the agent's token, the devcontainer, a piece of work, incidents |
 | `docs/guides/harness.md` | [7](../guide/07-harness.md) | The team's inventory of stops, how one is accepted, the review checklist |
@@ -29,11 +32,12 @@ A part left out takes its mentions with it.
 | `releases/` | Continuous delivery with no manual steps | the same as `support/`, plus `task.md` |
 | Issue templates and the `backlog` issue | A hybrid tracker ([principle 1](../guide/01-work-tracking.md)) | `AGENTS.md` ("Work tracking"), the checkpoint skill, `docs/README.md`, `working-with-agents.md`, `support/README.md` |
 | `.devcontainer/` | Agents run in the developer's session or on remote machines | `.claude/settings.json`, `CODEOWNERS`, `harness.yml`, `docs/guides/harness.md` (inventory: layer 2 empty), `working-with-agents.md` |
+| The AI reviewer | No budget for an API key, or the code can't go to the model provider | `CODEOWNERS`, `docs/guides/harness.md` (its inventory row) |
 
 ## Self-tests
 
 From this folder, Node 18 or later, no dependencies:
 
 ```bash
-node tools/agent/env.js && node tools/agent/redact.js && node tools/agent/policy.js && node .claude/hooks/no-env.js --self-test && node .devcontainer/check-credentials.js --self-test
+node tools/agent/env.js && node tools/agent/redact.js && node tools/agent/policy.js && node .claude/hooks/no-env.js --self-test && node .claude/hooks/protect-git.js --self-test && node .claude/hooks/verify.js --self-test && node .devcontainer/check-credentials.js --self-test
 ```

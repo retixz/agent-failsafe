@@ -3,7 +3,7 @@
 > **TL;DR**
 > - **What:** Agents read and propose. Deploys, writes and pipeline runs need the developer's OK, one action at a time. Agents check their own work locally before handing it over.
 > - **Why:** Environments carry other people's work, and an agent that read untrusted text may be acting on someone else's instructions.
-> - **Start with:** The `ask` rules in [`reference/.claude/settings.json`](../reference/.claude/settings.json) and the "check your own work" rule in [`reference/AGENTS.md`](../reference/AGENTS.md).
+> - **Start with:** The `ask` rules in [`reference/.claude/settings.json`](../reference/.claude/settings.json) and the [`verify.js`](../reference/.claude/hooks/verify.js) Stop hook, which runs your checks before the agent hands work back.
 
 **The rule.** Agents gather evidence and propose. Deploys, writes to databases, configuration or queues, pipeline runs and changes in shared tools need the developer's OK, one action at a time. An OK is not reused for the next one. Their own work they check themselves: they run the tests and the app on their own machine and read the result before handing it over, so the developer's time goes on the plan and the review.
 
@@ -39,10 +39,13 @@ This principle is a rule; principle 7 makes it hold. The agent's token can't tri
 - **Pipelines run only with an OK; dangerous ones are disabled, and why is written down.** Template pipelines can redeploy everything or replace branch protection on a push. Disabled without a reason, someone "fixes" them by enabling them again.
 - **Tools that grant permissions** (privileged-access activation, logins) are run by the developer, never the agent.
 - **The agent checks its own work locally, without asking.** It runs the tests, starts the app in the background (Claude Code reads a background command's output as it runs) and looks at the result: the page through a headless browser for a web app, the output for a CLI, the logs for a service. It fixes what it finds and runs it again, then says what ran and what it couldn't check. A local run is reading, not changing an environment; it holds as long as it changes nothing others use.
+- **A gate, not a request.** A rule in `AGENTS.md` asks the agent to check its work; a Stop hook makes it happen. `verify.js` runs the project's checks whenever the agent finishes with changed files; on a failure the agent gets the output and keeps working, and after two failed fixes it stops and the developer is told. Spotify gates every agent PR on such checks, called through a Claude Code stop hook, and adds a model that compares the diff with the request: it vetoes about a quarter of sessions, mostly for doing more than asked ([Spotify](https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3)).
+- **Two CI rounds, then a person.** Stripe's agents get at most two CI runs per branch; after that the branch goes back to its engineer, because each further round costs time and tokens for less and less ([Stripe](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2)). `AGENTS.md` asks the same.
 - **The local run uses seed or fixture data.** An app connected to a shared dev or test database shows the agent every field `tools/agent/` would hide ([principle 5](05-evidence-without-sensitive-data.md)), and prints whatever the app logs. When the agent can reach customer data, the local run uses seed data only.
 - **The headless browser opens only the local app or a throwaway environment.** Other pages are untrusted input, the first of the Rule of Two's three.
 
 ## Reference files
 
 - [`reference/AGENTS.md`](../reference/AGENTS.md), "Rules": "Agents don't change environments" and "Check your own work"; "The project": the commands to build, test, run and see the result.
-- [`reference/.claude/settings.json`](../reference/.claude/settings.json): `ask` for `gh workflow run`, `gh run rerun` and `gh api`; `deny` for `gh pr merge`.
+- [`reference/.claude/settings.json`](../reference/.claude/settings.json): `ask` for `gh workflow run`, `gh run rerun` and `gh api`; `deny` for `gh pr merge`; the `verify.js` Stop hook.
+- [`reference/.claude/hooks/verify.js`](../reference/.claude/hooks/verify.js): runs the project's checks when the agent finishes; fill in its `COMMAND` (`--self-test`).
