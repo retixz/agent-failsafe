@@ -1,6 +1,6 @@
-# AI Workflow Guide
+# Agent Failsafe
 
-[![Self-test](https://github.com/retixz/ai-workflow-boilerplate/actions/workflows/self-test.yml/badge.svg)](https://github.com/retixz/ai-workflow-boilerplate/actions/workflows/self-test.yml)
+[![Self-test](https://github.com/retixz/agent-failsafe/actions/workflows/self-test.yml/badge.svg)](https://github.com/retixz/agent-failsafe/actions/workflows/self-test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757.svg)](#find-your-gaps)
 
@@ -42,13 +42,13 @@ This repository is a guide and a template for fixing that: seven principles, the
 Install the plugin, then run the audit from your project's root. It reads your repository, your issues and your branch protection, then ranks the gaps. **It changes nothing.**
 
 ```bash
-claude plugin marketplace add retixz/ai-workflow-boilerplate
-claude plugin install ai-workflow@ai-workflow-boilerplate
+claude plugin marketplace add retixz/agent-failsafe
+claude plugin install agent-failsafe@agent-failsafe
 ```
 
 ```text
-/ai-workflow:audit        # all seven principles
-/ai-workflow:audit 7      # just one
+/agent-failsafe:audit        # all seven principles
+/agent-failsafe:audit 7      # just one
 ```
 
 What you get back looks like this (an illustrative report on a made-up repository). Rows are sorted by risk, highest first, not by principle number:

@@ -34,4 +34,4 @@ Living knowledge: only what is true now. Update the file of the area you touched
 - `working-with-agents.md`: Claude Code's setup, and a piece of work from start to end.
 - `harness.md`: the hard stops around agents, how a person reviews them, and the inventory of who reviewed what.
 
-The reasons behind every rule, and how to build agent tools safely: [the AI workflow guide](https://github.com/retixz/ai-workflow-boilerplate/tree/main/guide).
+The reasons behind every rule, and how to build agent tools safely: [the Agent Failsafe guide](https://github.com/retixz/agent-failsafe/tree/main/guide).

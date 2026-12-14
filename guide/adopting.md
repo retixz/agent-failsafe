@@ -1,6 +1,6 @@
 # Adopting a piece
 
-Take one principle at a time, in the order of your biggest gap. Running `/ai-workflow:audit` in your repository gives that order (from a local checkout of this guide instead of the plugin: `claude --plugin-dir <path to the checkout>`). Each principle page says what to check and which option fits. The files in [`reference/`](../reference/README.md) are tested starting points, not drop-ins: adapt them to your repository and merge them into what you already have.
+Take one principle at a time, in the order of your biggest gap. Running `/agent-failsafe:audit` in your repository gives that order (from a local checkout of this guide instead of the plugin: `claude --plugin-dir <path to the checkout>`). Each principle page says what to check and which option fits. The files in [`reference/`](../reference/README.md) are tested starting points, not drop-ins: adapt them to your repository and merge them into what you already have.
 
 ## How
 

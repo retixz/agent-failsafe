@@ -1,25 +1,25 @@
 # Working with coding agents
 
-How the team works with Claude Code on this repository: what each developer sets up once, and how a piece of work runs. The agent's own instructions are in [`AGENTS.md`](../../AGENTS.md); this page is for people. The reasons behind every rule: [the AI workflow guide](https://github.com/retixz/ai-workflow-boilerplate/tree/main/guide).
+How the team works with Claude Code on this repository: what each developer sets up once, and how a piece of work runs. The agent's own instructions are in [`AGENTS.md`](../../AGENTS.md); this page is for people. The reasons behind every rule: [the Agent Failsafe guide](https://github.com/retixz/agent-failsafe/tree/main/guide).
 
 ## What the team shares
 
 | What | Where | Principle |
 |---|---|---|
-| Rules | `AGENTS.md`, imported by `CLAUDE.md` | [3](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/03-shared-rules.md) |
-| Skills (`checkpoint`, and any the team adds) | `.claude/skills/<name>/SKILL.md` | [6](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/06-current-truth-and-history.md) |
-| Permission rules, hooks, memory off | `.claude/settings.json`, `.claude/hooks/` | [2](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/02-knowledge-and-memory.md), [7](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/07-harness.md) |
-| Tools to read the environments | [`tools/agent/`](../../tools/agent/README.md) | [5](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/05-evidence-without-sensitive-data.md) |
-| Work | issues, from `.github/ISSUE_TEMPLATE/` | [1](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/01-work-tracking.md) |
-| PR checklist | `.github/PULL_REQUEST_TEMPLATE.md` | [6](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/06-current-truth-and-history.md) |
-| Hard stops around the agent, and who reviewed them | [`harness.md`](harness.md) | [7](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/07-harness.md) |
+| Rules | `AGENTS.md`, imported by `CLAUDE.md` | [3](https://github.com/retixz/agent-failsafe/blob/main/guide/03-shared-rules.md) |
+| Skills (`checkpoint`, and any the team adds) | `.claude/skills/<name>/SKILL.md` | [6](https://github.com/retixz/agent-failsafe/blob/main/guide/06-current-truth-and-history.md) |
+| Permission rules, hooks, memory off | `.claude/settings.json`, `.claude/hooks/` | [2](https://github.com/retixz/agent-failsafe/blob/main/guide/02-knowledge-and-memory.md), [7](https://github.com/retixz/agent-failsafe/blob/main/guide/07-harness.md) |
+| Tools to read the environments | [`tools/agent/`](../../tools/agent/README.md) | [5](https://github.com/retixz/agent-failsafe/blob/main/guide/05-evidence-without-sensitive-data.md) |
+| Work | issues, from `.github/ISSUE_TEMPLATE/` | [1](https://github.com/retixz/agent-failsafe/blob/main/guide/01-work-tracking.md) |
+| PR checklist | `.github/PULL_REQUEST_TEMPLATE.md` | [6](https://github.com/retixz/agent-failsafe/blob/main/guide/06-current-truth-and-history.md) |
+| Hard stops around the agent, and who reviewed them | [`harness.md`](harness.md) | [7](https://github.com/retixz/agent-failsafe/blob/main/guide/07-harness.md) |
 
 ## Claude Code settings
 
 - **Rules**: `CLAUDE.md` holds only `@AGENTS.md`.
 - **Memory off**: `autoMemoryEnabled: false` in `.claude/settings.json`.
 - **Secrets**: `permissions.deny` on `.env` files for Claude's file tools; the `.claude/hooks/no-env.js` hook refuses shell commands that name `.env`, and recursive searches that read ignored files (`grep -r`): use `rg` or `git grep`, which skip them.
-- **Commands**: `allow` for routine git and issue work; `ask` before `gh api`, a pipeline run or editing a harness file; `deny` for force pushes, secrets, variables, `gh auth`, repository settings and merges. Deny and ask rules hold in every mode, auto and bypass included, but only for the tool they name: `Edit(./.claude/**)` doesn't stop a script that writes there from the shell. Allow rules only spare prompts. All of them are guards ([principle 7](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/07-harness.md), layer 4).
+- **Commands**: `allow` for routine git and issue work; `ask` before `gh api`, a pipeline run or editing a harness file; `deny` for force pushes, secrets, variables, `gh auth`, repository settings and merges. Deny and ask rules hold in every mode, auto and bypass included, but only for the tool they name: `Edit(./.claude/**)` doesn't stop a script that writes there from the shell. Allow rules only spare prompts. All of them are guards ([principle 7](https://github.com/retixz/agent-failsafe/blob/main/guide/07-harness.md), layer 4).
 
 Claude Code changes fast: when a setting stops working, check its docs and fix it in a PR. Personal preferences go in your own config, never in the repository: `~/.claude/CLAUDE.md`, `.claude/settings.local.json` (gitignored), your user settings.
 
@@ -41,7 +41,7 @@ The agent asks before what isn't allowed yet. In auto mode it doesn't ask for un
 
 ## Data and the model provider
 
-What agents read is sent to the model provider. {{DATA_DECISION: which providers and plans the organisation allows for this project's data (contract, retention, region), and whether production logs may be read by agents}}. By default agents read production through its logs only, vaults by key name only, and dev and test data through `tools/agent/`, as `data-policy.json` allows ([principle 5](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/05-evidence-without-sensitive-data.md)).
+What agents read is sent to the model provider. {{DATA_DECISION: which providers and plans the organisation allows for this project's data (contract, retention, region), and whether production logs may be read by agents}}. By default agents read production through its logs only, vaults by key name only, and dev and test data through `tools/agent/`, as `data-policy.json` allows ([principle 5](https://github.com/retixz/agent-failsafe/blob/main/guide/05-evidence-without-sensitive-data.md)).
 
 ## Approved outside skills, prompts and MCP servers
 
@@ -54,7 +54,7 @@ Anything not listed is reviewed before use: what it can read, what it can change
 ## Set up once
 
 1. **The project's runtime**: {{RUNTIME_SETUP: what to install for the project and for tools/agent}}.
-2. **A token for your agent**: it works for you, under your name, but with a token that can do the daily work and nothing more (the grants, and why: [principle 7](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/07-harness.md), "The agent's GitHub token"). Even more so if you are an admin of the repository.
+2. **A token for your agent**: it works for you, under your name, but with a token that can do the daily work and nothing more (the grants, and why: [principle 7](https://github.com/retixz/agent-failsafe/blob/main/guide/07-harness.md), "The agent's GitHub token"). Even more so if you are an admin of the repository.
    1. On GitHub: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Repository access: only this repository. Permissions: exactly those in that table. Pick an expiry and renew it when it ends.
    2. Log `gh` and git in with that token only:
 
