@@ -14,6 +14,7 @@ Rules kept in each developer's head or personal config reach nobody else, and te
 **Evidence.**
 
 - **Faster and cheaper**: across 10 repositories and 124 pull requests, an agent with an `AGENTS.md` had a 28.64% lower median runtime and used 16.58% fewer output tokens, with comparable task completion ([Lulla et al., 2026](https://arxiv.org/abs/2601.20404)).
+- **Measured here**: the same question to a fresh agent, three runs each way: with `AGENTS.md`, 52% fewer turns and 25% lower cost, and 3 of 3 answers right instead of 2 of 3 ([field test](field-test.md)). A tiny sample, in the same direction as the study.
 - **Not a correctness boost, and overviews don't help**: context files didn't improve task success and raised inference cost by over 20%. Agents did follow the specific instructions in them, but repository overviews weren't helpful ([Gloaguen et al., 2026](https://arxiv.org/abs/2602.11988)).
 - **Adoption**: `AGENTS.md` is used by more than 60,000 open-source projects and is now stewarded by the Linux Foundation's Agentic AI Foundation ([OpenAI](https://openai.com/index/agentic-ai-foundation/)). Self-reported.
 

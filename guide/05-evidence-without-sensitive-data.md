@@ -94,6 +94,7 @@ For the second tier. Agents have no access to sensitive data. They read what deb
 
 - **Vaults: existence only.** "`PAYMENT_API_URL` exists in staging but not in production" is enough to tell the developer where to look; the developer reads or changes the value.
 - **Production: logs only.** If the logs aren't enough, the fix is better logging, not access for the agent.
+- **Proving a leak is fixed: count, never print.** Reproducing a leak puts the data in tool output on purpose. A probe that counts the matching values in the log and prints only the count proves the fix without repeating the data.
 
 A team can grant more, for example a masked view of production data, but only as an ADR and a reviewed hard stop (principle 7).
 

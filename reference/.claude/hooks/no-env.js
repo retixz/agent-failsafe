@@ -1,15 +1,21 @@
-// Claude Code PreToolUse hook for Bash: refuses shell commands that name a secrets file (`cat .env`, `grep x .env.local`)
-// or search recursively in a way that reads ignored files (`grep -r x .`, `rg -uu x`, `git grep --no-index x`).
-// `Read(./.env)` in settings.json covers Claude's file tools, Grep included, not the shell. .env.example stays allowed.
+// Claude Code PreToolUse hook for Bash: refuses shell commands that name a secrets file (`cat .env`, `grep x .env.local`,
+// `cat .dev.vars`) or search recursively in a way that reads ignored files (`grep -r x .`, `rg -uu x`,
+// `git grep --no-index x`). `Read(./.env)` in settings.json covers Claude's file tools, Grep included, not the shell.
+// `*.example` files stay allowed. Add your stack's own secrets files to SECRET_FILES, to the Read deny rules in
+// settings.json and to the Harness check's "No secrets file committed" step.
 // shortcut: a pattern check, so a command can still reach .env indirectly (`find . -exec cat {} +`, a script the agent
 // writes); limited credentials (guide, principle 7, layer 1) are what hold. Self-test: `node .claude/hooks/no-env.js --self-test`.
 
+// .env and its variants (.env.local, .env.production); .dev.vars is Wrangler's. Others: secrets.toml, local.settings.json
+const SECRET_FILES = ['.env', '.dev.vars'];
+const NAMED = new RegExp(`(^|[\\s'"=/<>|;&(])(${SECRET_FILES.map(f => f.replace(/\./g, '\\.')).join('|')})(?![\\w-])(?!\\.example\\b)`);
+
 /**
- * Whether a shell command names a secrets file other than .env.example.
+ * Whether a shell command names a secrets file (one of SECRET_FILES or a variant of it) other than an `.example` one.
  * @param {string} cmd the command
  * @returns {boolean}
  */
-const namesEnv = cmd => /(^|[\s'"=/<>|;&(])\.env(?![\w-])(?!\.example\b)/.test(cmd || '');
+const namesEnv = cmd => NAMED.test(cmd || '');
 
 /**
  * Whether a shell command runs a recursive search that reads gitignored files, and so `.env`. `rg` and `git grep`
@@ -31,8 +37,9 @@ const searchesIgnored = cmd =>
 
 if (process.argv[2] === '--self-test') {
   const assert = require('assert');
-  for (const c of ['cat .env', 'grep KEY ./.env.local', 'source .env && x', 'less "$PWD/.env"', 'cp .env /tmp/x']) assert(namesEnv(c), c);
-  for (const c of ['cat .env.example', 'node tools/agent/env.js', 'ls .envrc-docs', 'echo my.environment']) assert(!namesEnv(c), c);
+  for (const c of ['cat .env', 'grep KEY ./.env.local', 'source .env && x', 'less "$PWD/.env"', 'cp .env /tmp/x', 'wc -c < .env', 'cat .dev.vars', 'cat .dev.vars.prod']) assert(namesEnv(c), c);
+  for (const c of ['cat .env.example', 'node tools/agent/env.js', 'ls .envrc-docs', 'echo my.environment', 'cat .dev.vars.example',
+    'cat dev.vars']) assert(!namesEnv(c), c);
   for (const c of ['grep -r DEV_VAULT_TOKEN .', 'grep -rn KEY src', 'grep -R KEY', 'egrep -ri key .', 'grep --recursive KEY .',
     'grep -d recurse KEY .', 'cd app && grep -rl KEY .', 'rg -uu KEY', 'rg --no-ignore KEY', 'git grep --no-index KEY'])
     assert(searchesIgnored(c), c);
@@ -45,7 +52,7 @@ if (process.argv[2] === '--self-test') {
   process.stdin.on('data', d => (input += d)).on('end', () => {
     const cmd = (JSON.parse(input || '{}').tool_input || {}).command;
     if (namesEnv(cmd)) {
-      process.stderr.write('Blocked: this command names a secrets file. Agents never read .env; the tools in tools/agent read it and mask their output.\n');
+      process.stderr.write('Blocked: this command names a secrets file. Agents never read .env; the tools in tools/agent read it and mask their output. If the name is only in text (a commit message, a PR body), write the text to a file and pass it with -F or --body-file.\n');
       process.exit(2);
     }
     if (searchesIgnored(cmd)) {

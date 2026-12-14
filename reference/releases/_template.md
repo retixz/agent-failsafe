@@ -22,6 +22,7 @@ Each pipeline run needs the developer's OK.
 
 ### Before
 
+- Deploy from a clean, up-to-date `main` (`git status` shows nothing to commit), or better, from CI: a deploy from a stale or dirty checkout ships old code with a success message.
 - Checks that must pass on the target first.
 
 ### Steps
@@ -36,7 +37,7 @@ In order, with exact names and values (never secret values; say where the secret
 
 ## Smoke test
 
-- What to open or call, and what it must show.
+- What to open or call, and what it must show. Check the change itself is live (the new behaviour, a new log line), not only that the deploy finished.
 
 ## Notes
 

@@ -21,7 +21,7 @@ jobs:
 
       - name: No secrets file committed
         run: |
-          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$'; then
+          if git ls-files | grep -E '(^|/)(\.env|\.dev\.vars)($|\.)' | grep -vE '\.example$'; then
             echo "A secrets file is committed: remove it and rotate every value in it." >&2
             exit 1
           fi

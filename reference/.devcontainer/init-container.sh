@@ -3,15 +3,21 @@
 # outbound traffic that allows GitHub and the hosts in allowed-domains.txt, nothing else. Based on Anthropic's
 # reference container (github.com/anthropics/claude-code, .devcontainer/init-firewall.sh). The container user may run
 # this script with sudo and nothing else, so the agent can't turn the firewall off. Its last step proves it:
-# example.com must be unreachable, GitHub and the Claude API reachable, or the container fails to start.
+# example.com must be unreachable, GitHub and the Claude API reachable. If any step fails, all outbound traffic stays
+# blocked: VS Code starts the container even when this script fails, and check-credentials.js then reports it.
 # shortcut: hosts are resolved to IP addresses once, at start; a host whose addresses change is unreachable until the
 # container restarts. Move to a filtering proxy if that happens often.
 set -euo pipefail
 IFS=$'\n\t'
+# Fail closed: whatever step fails, block all outbound traffic instead of leaving it open
+trap 'rc=$?; if [ $rc -ne 0 ]; then iptables -P OUTPUT DROP; ip6tables -P OUTPUT DROP; echo "Firewall setup failed: outbound traffic is blocked" >&2; fi; exit $rc' EXIT
 DOMAINS=/usr/local/share/agent-container/allowed-domains.txt
 
-# Keep Docker's internal DNS, flush everything else
+# Keep Docker's internal DNS, flush everything else. A re-run starts from open policies: a failed run left them on DROP,
+# which would block the GitHub request below.
 docker_dns=$(iptables-save -t nat | grep "127\.0\.0\.11" || true)
+iptables -P INPUT ACCEPT
+iptables -P OUTPUT ACCEPT
 iptables -F
 iptables -X
 iptables -t nat -F
@@ -44,7 +50,8 @@ done < <(echo "$meta" | jq -r '(.web + .api + .git)[]' | grep -v ':' | aggregate
 # The allowlist
 while read -r domain; do
   ips=$(dig +noall +answer A "$domain" | awk '$4 == "A" {print $5}')
-  [ -n "$ips" ] || { echo "Cannot resolve $domain (allowed-domains.txt)" >&2; exit 1; }
+  # A host that no longer resolves can't be reached anyway: warn and go on
+  [ -n "$ips" ] || { echo "Skipping $domain (allowed-domains.txt): it does not resolve" >&2; continue; }
   while read -r ip; do
     [[ "$ip" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || { echo "Invalid address for $domain: $ip" >&2; exit 1; }
     ipset add -exist allowed-hosts "$ip"
