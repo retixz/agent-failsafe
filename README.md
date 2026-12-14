@@ -6,7 +6,7 @@
 
 **Your team adopted Claude Code. Now every developer's agent follows different rules, what it learned lives in someone's chat history, and the only thing keeping it out of production is a sentence in a prompt.**
 
-This repository fixes that in seven principles. Each one comes with the evidence behind it, a checklist for your repository, and tested files to copy. A read-only audit tells you which one to fix first.
+This repository fixes that in seven principles. Each one comes with the evidence behind it, a checklist for your repository, and tested files to copy. A read-only audit tells you which one to fix first, and [a field test on a live app](#field-tested-on-a-live-app) shows what it all buys.
 
 ## Find your gaps in two minutes
 
@@ -37,6 +37,19 @@ What you get back looks like this (an illustrative report on a made-up repositor
 > Each gap links to its guide page and the reference files that close it.
 
 No plugin? Every guide page has a "Check your repo" list you can go through by hand.
+
+## Field-tested on a live app
+
+One developer and Claude Code adopted the whole guide, one piece at a time, on [a live app](https://github.com/retixz/ai-workflow-field-test) with dev, prod and a real database. It took one working day:
+
+| | Before | After |
+|---|---|---|
+| Hard stops around the agent | 0 of 5 | **5 of 5** |
+| Agent can read `.env`, delete a branch, reach any host | yes, yes, yes | **no, no, no** (hosts: inside the container) |
+| Agent hands back work with failing tests (Stop hook, 3 runs each) | 3 of 3 | **0 of 3** |
+| Places in the code logging personal data | 4 | **0** |
+
+It also found bugs in this guide, the worst a firewall that failed open, and every one is fixed. [The field test](guide/field-test.md) has the trials, the fixes and the limits.
 
 ## The seven principles
 
@@ -110,7 +123,7 @@ Claude Code's own docs call its permission patterns "not a security boundary": `
 | A tech lead rolling Claude Code out to a team | The audit, then the page for your biggest gap |
 | A developer on a team that uses this | [`working-with-agents.md`](reference/docs/guides/working-with-agents.md): setup once, then how a piece of work runs |
 | Responsible for security or compliance | [Principle 5](guide/05-evidence-without-sensitive-data.md) and [principle 7](guide/07-harness.md) |
-| A solo developer | Principle 5's baseline and the limited token from principle 7; skip the rest until there's a team |
+| A solo developer | Principle 5's baseline, the limited token and a one-person ruleset from principle 7; skip the rest until there's a team |
 
 ## Adopting a piece
 
@@ -122,7 +135,7 @@ Claude Code's own docs call its permission patterns "not a security boundary": `
 
 | Path | What |
 |---|---|
-| [`guide/`](guide/) | The seven principles, and [adopting a piece](guide/adopting.md) |
+| [`guide/`](guide/) | The seven principles, [adopting a piece](guide/adopting.md), and [the field test](guide/field-test.md) |
 | [`reference/`](reference/README.md) | Tested files to copy: `AGENTS.md`, `.claude/` settings, hook and checkpoint skill, `.devcontainer/`, GitHub templates, `CODEOWNERS` and the `Harness` workflow, `docs/`, `releases/`, `support/`, `tools/agent/`, and the two team pages (developer setup, harness inventory) |
 | [`skills/audit/`](skills/audit/SKILL.md), `.claude-plugin/` | The read-only audit, packaged as a Claude Code plugin |
 
@@ -132,7 +145,7 @@ Claude Code only, for now. The rules live in `AGENTS.md`, which most other agent
 
 **Do I need all of it?** No. Each page says when a part doesn't apply: a library has no environments for agents to read, and continuous delivery needs no release notes. The harness and the no-sensitive-data defaults are the parts to drop last.
 
-**Why no skill that sets everything up?** A whole-project setup in one go produces a large diff that nobody reviews properly, and it copies parts a project has no problem for. Adopting one piece at a time keeps every change small enough to review, which is the point of principle 7.
+**Why no skill that sets everything up?** A whole-project setup in one go produces a large diff that nobody reviews properly, and it copies parts a project has no problem for. Adopting one piece at a time keeps every change small enough to review, which is the point of principle 7. In [the field test](guide/field-test.md), ten small PRs changed a live app's whole workflow without breaking dev or prod.
 
 **We don't use GitHub.** The principles stay the same; rewrite the commands and template paths for GitLab, Gitea or Bitbucket.
 

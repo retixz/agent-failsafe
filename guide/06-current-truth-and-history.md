@@ -37,9 +37,9 @@ Continuous delivery with no manual steps needs no `releases/`: a "manual steps" 
 ## How it works in practice
 
 - **ADRs only for choices between real alternatives**, not every change. The ADR ends a repeated conversation with one link.
-- **Release notes list every step a new environment needs.** Test environments receive manual steps by hand over months; production starts empty.
+- **Release notes list every step a new environment needs.** Test environments receive manual steps by hand over months; production starts empty. A release page earns its keep through the steps no file shows: in the field test, a fresh agent asked for every step a new environment needs missed the one that existed only in chat in 3 of 3 runs, and found it in 2 of 3 once it was on the release page ([field test](field-test.md)). Pair it with a smoke test that fails when a step was skipped.
 - **Support**: `support/runbooks/` (symptom → checks → fix → escalation), `support/queries/` (diagnostic queries with an index), `support/issues/<n>-<short>/` (scripts and data for one issue). Incidents are issues from their own template; the lesson goes into the runbook of the symptom.
-- **Checkpoint and handoff**: the skill writes the state into the issue, `docs/`, ADRs, `releases/` and `support/`, and mid-task adds a `Handoff`: state, next steps with commands, open questions, gotchas, how to resume. It commits and pushes only to the issue's branch. The test: someone without the conversation continues from the issue alone.
+- **Checkpoint and handoff**: the skill writes the state into the issue, `docs/`, ADRs, `releases/` and `support/`, and mid-task adds a `Handoff`: state, next steps with commands, open questions, gotchas, how to resume. It commits and pushes only to the issue's branch. The test: someone without the conversation continues from the issue alone. In the field test, a fresh agent did that from a `Handoff` comment, with every fact right in 3 of 3 runs, and the checkpoint itself found a missing release page and a runbook line the fix had made wrong.
 
 ## Reference files
 

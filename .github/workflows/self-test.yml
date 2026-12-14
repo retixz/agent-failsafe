@@ -33,6 +33,22 @@ jobs:
           bash -n .devcontainer/init-container.sh
           node .devcontainer/check-credentials.js --self-test
 
+      # most new JavaScript projects say "type": "module"; without the package.json next to them, the CommonJS
+      # scripts crash there, and a crashed hook lets every command through
+      - name: Self-tests inside an ES-module project
+        run: |
+          dir=$(mktemp -d)
+          cp -r .claude .devcontainer tools "$dir/"
+          echo '{ "type": "module" }' > "$dir/package.json"
+          cd "$dir"
+          node .claude/hooks/no-env.js --self-test
+          node .claude/hooks/protect-git.js --self-test
+          node .claude/hooks/verify.js --self-test
+          node .devcontainer/check-credentials.js --self-test
+          node tools/agent/env.js
+          node tools/agent/redact.js
+          node tools/agent/policy.js
+
       - name: JSON settings parse
         run: |
           for f in .claude/settings.json .devcontainer/devcontainer.json tools/agent/data-policy.json; do

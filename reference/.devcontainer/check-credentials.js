@@ -1,7 +1,8 @@
 // Runs each time the editor attaches to the container (devcontainer.json, postAttachCommand). Fails loudly when a
 // credential from the developer's own machine, or an API key, is inside the container (docs/guides/working-with-agents.md,
 // "Set up once"); when the container user can run anything as root or reach any host, so the firewall is off or can be
-// turned off; or when a git hook is installed, since it would run on the developer's next commit, on the host too.
+// turned off; when it can't reach GitHub, so the firewall failed closed; or when a git hook is installed, since it
+// would run on the developer's next commit, on the host too.
 // Prints no credential, only which kind was found. Self-test: `node .devcontainer/check-credentials.js --self-test`.
 const { spawnSync } = require('child_process');
 
@@ -44,6 +45,8 @@ function problems(env, exec) {
   }
   if (exec('curl', ['-s', '--max-time', '5', '-o', '/dev/null', 'https://example.com']).status === 0) {
     out.push("The container can reach any host: the firewall isn't running. Rebuild, and read the postStartCommand output.");
+  } else if (exec('curl', ['-s', '--max-time', '5', '-o', '/dev/null', 'https://api.github.com/zen']).status !== 0) {
+    out.push("The container can't reach GitHub: the firewall setup failed and blocked all outbound traffic. Read the postStartCommand output, fix the cause, then rebuild.");
   }
   const hooks = exec('ls', ['-A', '.git/hooks']).stdout.split('\n').filter(h => h && !h.endsWith('.sample'));
   if (hooks.length || gitConfig.some(l => /^core\.hookspath/i.test(l))) {
@@ -54,7 +57,9 @@ function problems(env, exec) {
 
 if (process.argv[2] === '--self-test') {
   const assert = require('assert');
-  const fake = (results) => (cmd) => results[cmd] || { status: cmd === 'curl' ? 7 : 1, stdout: cmd === 'ls' ? 'pre-commit.sample\n' : '' };
+  // by default: curl reaches GitHub only (the firewall works), and .git/hooks holds only samples
+  const fake = (results) => (cmd, args = []) => results[cmd] ||
+    { status: cmd === 'curl' ? (args.some(a => a.includes('github')) ? 0 : 7) : 1, stdout: cmd === 'ls' ? 'pre-commit.sample\n' : '' };
   const clean = fake({ gh: { status: 0, stdout: 'github_pat_abc\n' } });
   assert.deepStrictEqual(problems({}, clean), [], 'clean container');
   assert.deepStrictEqual(problems({}, fake({})), [], 'gh not logged in is fine');
@@ -68,6 +73,7 @@ if (process.argv[2] === '--self-test') {
   const gh = { status: 0, stdout: 'github_pat_x' };
   assert.match(problems({}, fake({ gh, sudo: { status: 0, stdout: '' } }))[0], /as root/);
   assert.match(problems({}, fake({ gh, curl: { status: 0, stdout: '' } }))[0], /any host/);
+  assert.match(problems({}, fake({ gh, curl: { status: 7, stdout: '' } }))[0], /can't reach GitHub/);
   assert.match(problems({}, fake({ gh, ls: { status: 0, stdout: 'pre-commit.sample\npost-checkout\n' } }))[0], /post-checkout/);
   assert.match(problems({}, fake({ gh, git: { status: 0, stdout: 'core.hookspath /tmp/h\n' } }))[0], /core\.hooksPath/);
   assert.deepStrictEqual(problems({}, fake({ gh, git: { status: 0, stdout: 'credential.helper store\n' } })), [], 'a non-editor helper is not flagged');
