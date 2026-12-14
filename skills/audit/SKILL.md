@@ -1,12 +1,12 @@
 ---
 name: audit
-description: Read-only audit of this repository against the AI workflow guide's seven principles (work tracking, knowledge and memory, shared rules, people change environments, no sensitive data, current truth and history, the harness). Reports the gaps first, biggest first, with the evidence seen and a recommended option per gap, and points to the guide page and reference files for each. Changes nothing.
+description: Read-only audit of this repository against the Agent Failsafe guide's seven principles (work tracking, knowledge and memory, shared rules, people change environments, no sensitive data, current truth and history, the harness). Reports the gaps first, biggest first, with the evidence seen and a recommended option per gap, and points to the guide page and reference files for each. Changes nothing.
 argument-hint: "[principle number, e.g. 7]"
 disable-model-invocation: true
 allowed-tools: Bash(git remote *), Bash(git log *), Bash(git branch *), Bash(git ls-files *), Bash(git check-ignore *), Bash(gh repo view *), Bash(gh issue list *), Bash(gh label list *), Bash(gh pr list *), Bash(gh auth status *), Bash(gh ruleset list *), Bash(gh ruleset check *), Bash(ls -A .git/hooks)
 ---
 
-# Audit this repository against the AI workflow guide
+# Audit this repository against the Agent Failsafe guide
 
 The guide is next to this skill: `${CLAUDE_SKILL_DIR}/../../guide/`, one page per principle (`01-…` to `07-…`), each with a "Check your repo" list and an "Options" table. Tested files to copy are in `${CLAUDE_SKILL_DIR}/../../reference/`, indexed by `reference/README.md`.
 

@@ -1,6 +1,6 @@
 # The harness: hard stops around the agents
 
-Safety here never depends on an agent following a rule: each danger has a hard stop the agent can't change, and a person reviews every stop before it counts. What the layers are, and why: [the AI workflow guide, principle 7](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/07-harness.md). Setup for each developer: [working-with-agents.md](working-with-agents.md).
+Safety here never depends on an agent following a rule: each danger has a hard stop the agent can't change, and a person reviews every stop before it counts. What the layers are, and why: [the Agent Failsafe guide, principle 7](https://github.com/retixz/agent-failsafe/blob/main/guide/07-harness.md). Setup for each developer: [working-with-agents.md](working-with-agents.md).
 
 ## How a hard stop is built and accepted
 
@@ -19,7 +19,7 @@ Every stop of this project, hard stops (layers 1 to 3) and guards (layer 4). Kee
 | {{e.g. production log role agent-logs: query logs only}} | Reaching production data, settings or APIs | 1 | Owner checks the role's assignments | unreviewed |
 | No agent credential for production data or production APIs | Customer data reaching a model provider | 1 | No such key in `.env.example`; owner confirms none was issued | unreviewed |
 | {{e.g. dev and test DB role agent_ro: read-only, sees only views in schema agent}} | Writes; reading personal or secret columns | 1 | Owner checks the role's grants on the database | unreviewed |
-| Each developer's agent token: this repository only, no Administration, Secrets, Variables, Environments or Workflows ([the agent's GitHub token](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/07-harness.md#the-agents-github-token)) | Changing settings, rulesets or branch protection; reading pipeline variables; pushing a workflow that prints secrets | 1 | Each developer: the token's page on GitHub; `gh auth status` shows only that token; no other GitHub login in the OS credential store | unreviewed |
+| Each developer's agent token: this repository only, no Administration, Secrets, Variables, Environments or Workflows ([the agent's GitHub token](https://github.com/retixz/agent-failsafe/blob/main/guide/07-harness.md#the-agents-github-token)) | Changing settings, rulesets or branch protection; reading pipeline variables; pushing a workflow that prints secrets | 1 | Each developer: the token's page on GitHub; `gh auth status` shows only that token; no other GitHub login in the OS credential store | unreviewed |
 | Agents run in `.devcontainer/`, nothing from the host mounted but the repository (or: "none, agents run in the developer's session") | The agent reaching the developer's own logins, keys and browser | 2 | `node .devcontainer/check-credentials.js --self-test` (in the `Harness` check); inside the container, `node .devcontainer/check-credentials.js` passes and the cloud CLIs show nothing of the developer's | unreviewed |
 | The devcontainer's firewall (`init-container.sh`, `allowed-domains.txt`); `sudo` limited to that script | What is inside the container (the Claude login, the agent's token, dev credentials, the code) being sent to any host | 2 | The script's own last step proves `example.com` unreachable and GitHub reachable, and any failure leaves all outbound traffic blocked; inside, `sudo -n true` fails and `check-credentials.js` passes | unreviewed |
 | {{e.g. credentials added by a proxy outside the agent's VM, or "none: credentials are inside the container"}} | The agent reading a credential at all | 1 | Owner checks the proxy's rules; inside the VM, no credential in the environment, files or `gh auth token` | unreviewed |
@@ -53,7 +53,7 @@ For the harness owner, on every `harness` PR:
 
 ## The devcontainer
 
-`.devcontainer/` uses the open devcontainer format, so each developer picks the engine (below). Why it is layer 2 of the harness: [the guide, principle 7](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/07-harness.md#isolation-where-the-agent-runs). It holds:
+`.devcontainer/` uses the open devcontainer format, so each developer picks the engine (below). Why it is layer 2 of the harness: [the guide, principle 7](https://github.com/retixz/agent-failsafe/blob/main/guide/07-harness.md#isolation-where-the-agent-runs). It holds:
 
 - `devcontainer.json`: the image built from `Dockerfile`, Node, the GitHub CLI and Claude Code (Anthropic's `claude-code` feature), a non-root user, the network capabilities the firewall needs, and two volumes so the Claude login and the agent's GitHub token survive a rebuild. Nothing from the host is mounted but the repository.
 - `Dockerfile`: the base image (the project's own, or `mcr.microsoft.com/devcontainers/base:ubuntu`), the firewall's tools, and `sudo` limited to `init-container.sh`. The base image lets its user run anything as root; with that left in place, the agent could switch the firewall off.
@@ -77,7 +77,7 @@ The rules that keep it layer 2:
   ```
 
   In the `Dockerfile`, add `/workspace/node_modules` to the `mkdir -p` and `/workspace` to the `chown -R`.
-- **Not a VM.** A container shares the host's kernel: it keeps out your logins, not a process that exploits the kernel. For agents that read untrusted input all day, or where customer data is within reach, use a VM or a cloud sandbox, with credentials added by a proxy outside it ([the guide, principle 7](https://github.com/retixz/ai-workflow-boilerplate/blob/main/guide/07-harness.md#credentials-outside-the-agents-reach)).
+- **Not a VM.** A container shares the host's kernel: it keeps out your logins, not a process that exploits the kernel. For agents that read untrusted input all day, or where customer data is within reach, use a VM or a cloud sandbox, with credentials added by a proxy outside it ([the guide, principle 7](https://github.com/retixz/agent-failsafe/blob/main/guide/07-harness.md#credentials-outside-the-agents-reach)).
 
 Inside it, running without prompts is reasonable: the worst the agent reaches is the container, the repository, its limited token and the allowed hosts. If managed settings disable bypass mode, use auto mode.
 
