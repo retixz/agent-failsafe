@@ -1,6 +1,6 @@
 // Claude Code PreToolUse hook for Bash: refuses shell commands that name a secrets file (`cat .env`, `grep x .env.local`,
 // `cat .dev.vars`) or search recursively in a way that reads ignored files (`grep -r x .`, `rg -uu x`,
-// `git grep --no-index x`). `Read(./.env)` in settings.json covers Claude's file tools, Grep included, not the shell.
+// `git grep --no-index x`). `Read(./**/.env)` in settings.json covers Claude's file tools, Grep included, not the shell.
 // `*.example` files stay allowed. Add your stack's own secrets files to SECRET_FILES, to the Read deny rules in
 // settings.json and to the Harness check's "No secrets file committed" step.
 // shortcut: a pattern check, so a command can still reach .env indirectly (`find . -exec cat {} +`, a script the agent
@@ -46,17 +46,30 @@ if (process.argv[2] === '--self-test') {
   for (const c of ['grep KEY src/a.js', 'grep -n -i KEY README.md', 'rg KEY', 'rg --hidden -n KEY', 'git grep -n KEY',
     'ls -R src', 'git log --grep fix', 'npm run grep-docs'])
     assert(!searchesIgnored(c), c);
+  // the real stdin path: a refused command, an allowed one, and input the hook can't read, which must refuse too
+  const { spawnSync } = require('child_process');
+  const run = input => spawnSync(process.execPath, [__filename], { input, encoding: 'utf8' }).status;
+  assert.strictEqual(run(JSON.stringify({ tool_input: { command: "cat .env" } })), 2, 'stdin: refused');
+  assert.strictEqual(run(JSON.stringify({ tool_input: { command: "git status" } })), 0, 'stdin: allowed');
+  assert.strictEqual(run('not json'), 2, 'stdin: unreadable input fails closed');
+  assert.strictEqual(run(JSON.stringify({ tool_input: { command: 42 } })), 2, 'stdin: odd input fails closed');
   console.log('self-test OK');
 } else {
   let input = '';
   process.stdin.on('data', d => (input += d)).on('end', () => {
-    const cmd = (JSON.parse(input || '{}').tool_input || {}).command;
-    if (namesEnv(cmd)) {
-      process.stderr.write('Blocked: this command names a secrets file. Agents never read .env; the tools in tools/agent read it and mask their output. If the name is only in text (a commit message, a PR body), write the text to a file and pass it with -F or --body-file.\n');
-      process.exit(2);
-    }
-    if (searchesIgnored(cmd)) {
-      process.stderr.write('Blocked: this search would read gitignored files, .env included. Use `rg` or `git grep` without flags that include ignored files, or the Grep tool.\n');
+    try {
+      const cmd = (JSON.parse(input || '{}').tool_input || {}).command;
+      if (namesEnv(cmd)) {
+        process.stderr.write('Blocked: this command names a secrets file. Agents never read .env; the tools in tools/agent read it and mask their output. If the name is only in text (a commit message, a PR body), write the text to a file and pass it with -F or --body-file.\n');
+        process.exit(2);
+      }
+      if (searchesIgnored(cmd)) {
+        process.stderr.write('Blocked: this search would read gitignored files, .env included. Use `rg` or `git grep` without flags that include ignored files, or the Grep tool.\n');
+        process.exit(2);
+      }
+    } catch (e) {
+      // a crashed hook exits 1, which Claude Code treats as "go ahead": refuse instead
+      process.stderr.write(`Blocked: the hook could not check this command (${e.message}), so it is refused.\n`);
       process.exit(2);
     }
   });
