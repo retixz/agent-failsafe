@@ -53,13 +53,26 @@ if (process.argv[2] === '--self-test') {
     'git push origin HEAD:refs/heads/feature/1-x', 'git push --dry-run origin main', 'git branch -D feature/1-x',
     'git -C /repo push -u origin feature/1-x', 'gh pr view 1 -R o/r', 'gh issue list --repo o/r', 'git commit -m "push -f is refused"'])
     assert(!refusal(c), c);
+  // the real stdin path: a refused command, an allowed one, and input the hook can't read, which must refuse too
+  const { spawnSync } = require('child_process');
+  const run = input => spawnSync(process.execPath, [__filename], { input, encoding: 'utf8' }).status;
+  assert.strictEqual(run(JSON.stringify({ tool_input: { command: 'git config core.hooksPath /tmp' } })), 2, 'stdin: refused');
+  assert.strictEqual(run(JSON.stringify({ tool_input: { command: 'git push origin feature/1-x' } })), 0, 'stdin: allowed');
+  assert.strictEqual(run('not json'), 2, 'stdin: unreadable input fails closed');
+  assert.strictEqual(run(JSON.stringify({ tool_input: { command: 42 } })), 2, 'stdin: odd input fails closed');
   console.log('self-test OK');
 } else {
   let input = '';
   process.stdin.on('data', d => (input += d)).on('end', () => {
-    const why = refusal((JSON.parse(input || '{}').tool_input || {}).command);
-    if (why) {
-      process.stderr.write(`Blocked: ${why}. Git hooks, git configuration, remotes and remote branches are changed by the developer, not the agent (GitHub deletes a merged PR's branch): say what you need and why.\n`);
+    try {
+      const why = refusal((JSON.parse(input || '{}').tool_input || {}).command);
+      if (why) {
+        process.stderr.write(`Blocked: ${why}. Git hooks, git configuration, remotes and remote branches are changed by the developer, not the agent (GitHub deletes a merged PR's branch): say what you need and why.\n`);
+        process.exit(2);
+      }
+    } catch (e) {
+      // a crashed hook exits 1, which Claude Code treats as "go ahead": refuse instead
+      process.stderr.write(`Blocked: the hook could not check this command (${e.message}), so it is refused.\n`);
       process.exit(2);
     }
   });
